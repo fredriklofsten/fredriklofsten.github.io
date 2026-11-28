@@ -149,7 +149,23 @@ label.f{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 .tmb button small{display:block;font-family:"Atkinson Hyperlegible";font-weight:400;font-size:13px;color:var(--mut)}
 .fc{perspective:1000px;margin:14px 0}
 .fcard{min-height:230px;border:2px solid var(--ink);border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(22px,4vw,30px);line-height:1.2;cursor:pointer;background:var(--bg);touch-action:pan-y;user-select:none}
-.fcard.back{font-family:"Atkinson Hyperlegible";font-weight:700;font-size:19px;line-height:1.45;background:var(--soft)}
+.fcard.back{font-family:"Atkinson Hyperlegible";font-weight:700;font-size:19px;line-height:1.45;background:var(--soft);flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;gap:10px}
+.fb-ans{font-family:Archivo,sans-serif;font-stretch:108%;font-weight:800;font-size:clamp(19px,3.4vw,24px);line-height:1.25;white-space:pre-line}
+.fb-forkl{margin:0;font-weight:400;font-size:17px}
+.fb-ex{margin:0;font-weight:400;font-size:16px;border-left:4px solid var(--ink);padding:6px 10px;background:var(--bg);border-radius:0 8px 8px 0}
+.fml-h{font-size:17px;margin:18px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+details.fml{border:2px solid var(--line);border-radius:14px;margin:8px 0;background:var(--bg)}
+details.fml>summary{cursor:pointer;padding:12px 14px;list-style:none;display:flex;flex-direction:column;gap:4px}
+details.fml>summary::-webkit-details-marker{display:none}
+details.fml[open]{border-color:var(--ink)}
+.fml-n{font-weight:700;font-size:16px}
+.fml-f{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:16px;font-weight:700;white-space:pre-wrap;line-height:1.4}
+.fml-b{padding:0 14px 14px;font-size:16px}
+.fml-b table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:15px}
+.fml-b td{border-top:1px solid var(--line);padding:5px 6px;vertical-align:top}
+.fml-b td:first-child{font-weight:700;white-space:nowrap}
+.fml-b td:last-child{color:var(--mut);white-space:nowrap}
+.fml-b .fb-ex{margin:8px 0}
 .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;margin-top:16px;scroll-snap-type:x mandatory}
 .bcol{background:var(--soft);border-radius:14px;padding:10px;scroll-snap-align:start;min-height:160px}
 .bcol h3{font-size:17px;margin:2px 4px 10px;display:flex;justify-content:space-between}
@@ -449,7 +465,7 @@ function renderCourses(){
     return `<article class="course"><h3><span class="dot" style="--c:${hue(c.namn)}"></span>${esc(c.namn)}<span class="st${s==='on'?' on':''}">${s==='on'?'Pågår':s==='next'?'Kommer':'Avslutad'}</span></h3>
     <p class="meta">${[c.larare,c.poang?c.poang+' yh-poäng':'',c.period].filter(Boolean).map(esc).join(' · ')}${open?` · <b style="color:var(--ink)">${open} att göra</b>`:''}</p>
     ${(c.exam||[]).length?`<ul>${c.exam.map(x=>`<li class="${x.klar?'ok':''}"><span>${x.typ==='prov'?'<span class="tag prov">Prov</span> ':''}${esc(x.t)}${x.klar?' ✓':''}</span><span class="d">${esc(x.datum||'')}</span></li>`).join('')}</ul>`:''}
-    ${c.not?`<p class="nt">${esc(c.not)}</p>`:''}</article>`}).join('')+'</div>';
+    ${c.not?`<p class="nt">${esc(c.not)}</p>`:''}${content.formler.some(x=>x.kurs===c.namn)?`<button class="btn" style="margin-top:10px" data-a="formler" data-k="${esc(c.namn)}">📐 Formelsamling</button>`:''}</article>`}).join('')+'</div>';
 }
 function srow(x,pf){const {t,i,s,sd}=x,id=`${pf||'d'}-${t.id}-${i}`;
   return `<div class="srow${s.klar?' ok':''}"><input type="checkbox" id="${esc(id)}" data-a="check" data-id="${esc(t.id)}" data-i="${i}" ${s.klar?'checked':''}><label for="${esc(id)}">${sd&&+sd.d<+today()?dchip(sd):''}${esc(stext(s))}<small>${t.typ==='prov'?'<span class="tag prov">Prov</span>':''}<span class="crs"><span class="dot" style="--c:${hue(t.kurs)}"></span>${esc(t.titel.includes(t.kurs)?t.titel:t.titel+' · '+t.kurs)}</span>${s.min?`<span>ca ${s.min} min</span>`:''}</small></label>${s.klar?'':`<button class="mv" data-a="move" data-id="${esc(t.id)}" data-i="${i}" title="Flytta till imorgon">→ Imorgon</button>`}</div>`}
@@ -488,6 +504,8 @@ function renderPlugg(){const L=openTasks().filter(t=>t.typ==='prov'||t.video||qu
   if(qz.length)h+=`<h2 style="font-size:21px;margin-top:26px">📝 Quiz</h2><div class="hub">${qz.map(t=>{const du=quizFor(t.id).filter(q=>qDue(q)).length;return `<div class="hubc"><h3>${esc(t.titel)}</h3><p>${quizFor(t.id).length} frågor · ${du} att repetera idag · ${esc(dueTxt(t))}</p><button class="btn pri" data-a="quiz" data-id="${esc(t.id)}">Starta quiz</button></div>`}).join('')}</div>`;
   const grp=[...new Set(cards.map(c=>c.grupp))];
   if(grp.length)h+=`<h2 style="font-size:21px;margin-top:26px">🃏 Flashcards</h2><div class="hub">${grp.map(g=>`<div class="hubc"><h3>${esc(g)}</h3><p>${cards.filter(c=>c.grupp===g).length} kort · tryck för att vända, svep åt höger om du kunde</p><button class="btn pri" data-a="cards" data-g="${esc(g)}">Öva kort</button></div>`).join('')}</div>`;
+  const fk=fKurser();
+  if(fk.length)h+=`<h2 style="font-size:21px;margin-top:26px">📐 Formelsamlingar</h2><div class="hub">${fk.map(k=>{const n=content.formler.filter(x=>x.kurs===k).length;return `<div class="hubc"><h3>${esc(k==='Övergripande information'?'Enheter (alla kurser)':k)}</h3><p>${n} ${n===1?'formel':'formler'} med förklaring och räknat exempel</p><button class="btn pri" data-a="formler" data-k="${esc(k)}">Öppna</button></div>`}).join('')}</div>`;
   const pr=L.filter(t=>t.typ==='prov');
   if(pr.length)h+=`<h2 style="font-size:21px;margin-top:26px">📌 Prov och pluggplaner</h2><div class="hub">${pr.map(t=>{const left=t.steg.filter(s=>!s.klar).length;return `<div class="hubc"><h3>${esc(t.titel)}</h3><p>${esc(dueTxt(t))} · ${left} steg kvar i pluggplanen</p><button class="btn" data-a="openit" data-id="${esc(t.id)}">Visa pluggplan</button></div>`}).join('')}</div>`;
   if(!h&&!L.some(t=>t.video))h='<p class="emptylist">Inga prov eller pluggvideor just nu.</p>';
@@ -566,10 +584,28 @@ async function srUpdate(q,ok){const s=qstat[q.id]||{box:0};const box=ok?Math.min
 /* 5. uppläsning */
 async function say(lines){if(!tts)return;try{await tts.speak(lines.filter(Boolean).map(x=>({text:String(x).slice(0,1900),language:'sv'})))}catch(e){if(e&&e.code==='not_granted'){tts=null;render()}}}
 /* 6. flashcards */
-let fcS=null;
+let fcS=null,content={kort:[],formler:[]},dbCards=[];
+const FORMLER_SKIP=['Övergripande information'];
+function mergeCards(){const by={};for(const c of dbCards)by[c.id]=c;for(const c of content.kort)by[c.id]=Object.assign({},by[c.id]||{},c);
+  const fc=content.formler.filter(x=>!FORMLER_SKIP.includes(x.kurs)).map(x=>({id:'F-'+x.id,grupp:'Formler: '+x.kurs,fram:x.namn,bak:x.f,forkl:x.forkl,ex:x.ex}));
+  cards=[...Object.values(by),...fc].filter(c=>c.fram&&c.bak)}
+const CONTENT_URL=window.SK_STANDALONE?'innehall.json':'/_blob/947788f4177f7044a38ec2f565b69461';
+async function loadContent(){try{const r=await fetch(CONTENT_URL,{cache:'no-cache'});if(!r.ok)return;const j=await r.json();
+  content={kort:Array.isArray(j.kort)?j.kort:[],formler:Array.isArray(j.formler)?j.formler:[]};mergeCards();if(view==='plugg'||view==='kurs')render()}catch(e){}}
+const cardBack=c=>`<div class="fb-ans">${esc(c.bak)}</div>${c.forkl?`<p class="fb-forkl">${esc(c.forkl)}</p>`:''}${c.ex?`<p class="fb-ex"><b>Exempel:</b> ${esc(c.ex)}</p>`:''}`;
+const fKurser=()=>{const o=[];for(const x of content.formler)if(!o.includes(x.kurs))o.push(x.kurs);return o};
+function showFormler(k){const L=content.formler.filter(x=>x.kurs===k);const om=[];for(const x of L)if(!om.includes(x.omr))om.push(x.omr);
+  const one=x=>`<details class="fml"><summary><span class="fml-n">${esc(x.namn)}</span><span class="fml-f">${esc(x.f)}</span></summary><div class="fml-b">
+    ${(x.sym||[]).length?`<table>${x.sym.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2]||'')}</td></tr>`).join('')}</table>`:''}
+    <p style="margin:0">${esc(x.forkl||'')}</p>${x.ex?`<p class="fb-ex"><b>Exempel:</b> ${esc(x.ex)}</p>`:''}${x.tips?`<p style="margin:0">💡 ${esc(x.tips)}</p>`:''}</div></details>`;
+  const enh=k!=='Övergripande information'?content.formler.filter(x=>x.kurs==='Övergripande information'):[];
+  openG(`<h3>📐 Formelsamling: ${esc(k==='Övergripande information'?'Enheter':k)}</h3><p class="hint">Tryck på en formel för förklaring, enheter och ett räknat exempel. Kolla alltid mot lärarens material – det är det som gäller på provet.</p>
+  ${om.map(o=>`<h4 class="fml-h">${esc(o)}</h4>${L.filter(x=>x.omr===o).map(one).join('')}`).join('')}
+  ${enh.length?`<h4 class="fml-h">Enheter</h4>${enh.map(one).join('')}`:''}
+  <div class="acts" style="margin-top:14px">${!FORMLER_SKIP.includes(k)?`<button class="btn pri" data-a="cards" data-g="${esc('Formler: '+k)}">Öva formlerna som kort</button>`:''}<button class="btn ghost" data-a="gclose">Stäng</button></div>`)}
 function startCards(g){const L=cards.filter(c=>c.grupp===g).slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}fcS={g,q:L,n:L.length,ok:0,flip:false};drawCard()}
 function drawCard(){if(!fcS)return;if(!fcS.q.length){openG(`<h3>Klart! Du kunde alla ${fcS.n} kort 🎉</h3><p class="hint">Kör igen imorgon så sitter de ännu bättre.</p><div class="acts"><button class="btn pri" data-a="cards" data-g="${esc(fcS.g)}">Igen</button><button class="btn ghost" data-a="gclose">Stäng</button></div>`);return}
-  const c=fcS.q[0];openG(`<p class="qn">${esc(fcS.g)} · ${fcS.ok} av ${fcS.n} klara</p><div class="qzbar"><i style="width:${fcS.ok/fcS.n*100}%"></i></div><div class="fc"><div class="fcard${fcS.flip?' back':''}" id="fcard" data-a="flip" role="button" tabindex="0" aria-label="Vänd kortet">${esc(fcS.flip?c.bak:c.fram)}</div></div>
+  const c=fcS.q[0];openG(`<p class="qn">${esc(fcS.g)} · ${fcS.ok} av ${fcS.n} klara</p><div class="qzbar"><i style="width:${fcS.ok/fcS.n*100}%"></i></div><div class="fc"><div class="fcard${fcS.flip?' back':''}" id="fcard" data-a="flip" role="button" tabindex="0" aria-label="Vänd kortet">${fcS.flip?cardBack(c):esc(c.fram)}</div></div>
   ${fcS.flip?`<div class="acts"><button class="btn red" data-a="fcno">↺ Igen</button><button class="btn pri" data-a="fcok">Kunde ✓</button>${tts?`<button class="btn" data-a="fcsay">🔊</button>`:''}</div>`:`<div class="acts"><button class="btn pri" data-a="flip">Vänd kortet</button>${tts?`<button class="btn" data-a="fcsay">🔊</button>`:''}<button class="btn ghost" data-a="gclose">Stäng</button></div>`}`);
   const el=$('#fcard');let x0=null;el.addEventListener('pointerdown',e=>{x0=e.clientX});el.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(fcS&&fcS.flip&&Math.abs(dx)>60){fcAns(dx>0)}})}
 function fcAns(ok){const c=fcS.q.shift();if(ok)fcS.ok++;else fcS.q.push(c);fcS.flip=false;drawCard()}
@@ -741,7 +777,8 @@ document.addEventListener('click',async e=>{
   if(a==='cards'){startCards(b.dataset.g);return}
   if(a==='flip'){if(fcS){fcS.flip=!fcS.flip;drawCard()}return}
   if(a==='fcok'||a==='fcno'){fcAns(a==='fcok');return}
-  if(a==='fcsay'){const c=fcS&&fcS.q[0];if(c)say([fcS.flip?c.bak:c.fram]);return}
+  if(a==='fcsay'){const c=fcS&&fcS.q[0];if(c)say(fcS.flip?[c.bak,c.forkl,c.ex?'Exempel: '+c.ex:'']:[c.fram]);return}
+  if(a==='formler'){showFormler(b.dataset.k);return}
   if(a==='golia'){openId=null;goView('lia');return}
   if(a==='liamv'){const x=lia.find(y=>y.id===b.dataset.l);if(x){x.status=b.dataset.s;x.datum=iso(today());renderLia();if(x.status==='klart')toast('GRATTIS till LIA-platsen! 🎉');await liaSave(x)}return}
   if(a==='liadel'){const id=b.dataset.l;if(liaDel===id){liaDel=null;lia=lia.filter(y=>y.id!==id);renderLia();if(dbh){try{await dbh.collection('lia').doc(id).delete()}catch(e){}}}else{liaDel=id;renderLia()}return}
@@ -776,7 +813,7 @@ document.addEventListener('change',async e=>{
 });
 
 /* ---- start ---- */
-tasks=window.SK_STANDALONE?[]:lsLoad();render();
+tasks=window.SK_STANDALONE?[]:lsLoad();render();loadContent();
 if(window.SK_STANDALONE){setTimeout(async()=>{await doPull(false);if(!window.SKDB.info().tasks)showImport()},300);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doPull(false)})}
 (async()=>{
   if(!window.claude)return;const [db,smp,dk,tt]=await Promise.all([claude.use("db"),claude.use("sample"),claude.use("desktop"),claude.use("tts")]);desk=dk;tts=tt;dbh=db;
@@ -793,7 +830,7 @@ if(window.SK_STANDALONE){setTimeout(async()=>{await doPull(false);if(!window.SKD
     db.collection('quiz').onSnapshot(s=>{quiz=rows(s);render()},()=>{});
     db.collection('quizstat').onSnapshot(s=>{qstat={};for(const r of rows(s))qstat[r.id]=r;if(view==='plugg')render()},()=>{});
     db.collection('kanslor').onSnapshot(s=>{moods={};for(const r of rows(s))moods[r.id]=r;if(view==='idag')render()},()=>{});
-    db.collection('kort').onSnapshot(s=>{cards=rows(s).filter(c=>c.fram&&c.bak);if(view==='plugg')render()},()=>{});
+    db.collection('kort').onSnapshot(s=>{dbCards=rows(s);mergeCards();if(view==='plugg')render()},()=>{});
     db.collection('lia').onSnapshot(s=>{lia=rows(s);if(view==='lia')renderLia()},()=>{});
     db.collection('config').onSnapshot(s=>{cfg={};for(const r of rows(s))cfg[r.id]=r},()=>{});
     db.collection('kurser').onSnapshot(s=>{courses=rows(s);if(view!=='todo')render()},()=>{});
