@@ -153,6 +153,23 @@ label.f{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 .fb-ans{font-family:Archivo,sans-serif;font-stretch:108%;font-weight:800;font-size:clamp(19px,3.4vw,24px);line-height:1.25;white-space:pre-line}
 .fb-forkl{margin:0;font-weight:400;font-size:17px}
 .fb-ex{margin:0;font-weight:400;font-size:16px;border-left:4px solid var(--ink);padding:6px 10px;background:var(--bg);border-radius:0 8px 8px 0}
+.lr .qq{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:24px;line-height:1.2;margin:0 0 8px}
+.lr .opt{display:block;width:100%;text-align:left;min-height:52px;margin:8px 0;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:17px;cursor:pointer}
+.lr .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.lr .opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.lr .fb{background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0}
+.lr-tag{margin:10px 0 6px;font-size:14px;color:var(--mut)}.lr-tag span{display:inline-block;background:var(--ink);color:var(--bg);border-radius:999px;padding:2px 10px;margin-right:8px;font-weight:700}
+.lr-text{font-size:18px;line-height:1.5;margin:0 0 10px}
+.lr-steps{margin:6px 0 10px;padding-left:22px;font-size:17px;line-height:1.6}.lr-steps b{font-size:18px}
+.lr-in{font-size:22px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;width:9em;background:var(--bg);color:var(--ink)}
+.lr-om{list-style:none;padding:0;margin:8px 0}.lr-om li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 2px;font-size:16px}
+.kw{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:2px;font-size:14px}.kw.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.mdot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin:0 4px 0 8px;border:1px solid var(--line)}
+.mdot.gron,.omr.gron{background:rgba(34,160,80,.28)}.mdot.gul,.omr.gul{background:rgba(235,175,0,.32)}.mdot.rod,.omr.rod{background:rgba(220,50,40,.26)}.mdot.gra,.omr.gra{background:var(--soft)}
+.karta{border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:12px}.karta h3{margin:0 0 8px;font-size:18px}
+.omrs{display:flex;flex-wrap:wrap;gap:8px}.omr{border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:16px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;min-height:52px}.omr small{font-weight:400;color:var(--mut);font-size:13px}
+.ovrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;padding:12px;margin:6px 0;background:var(--bg);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;min-height:52px}.ovrow span:nth-child(2){flex:1}
+.mixb{border-color:var(--ink)}
 .fml-h{font-size:17px;margin:18px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 details.fml{border:2px solid var(--line);border-radius:14px;margin:8px 0;background:var(--bg)}
 details.fml>summary{cursor:pointer;padding:12px 14px;list-style:none;display:flex;flex-direction:column;gap:4px}
@@ -474,7 +491,7 @@ function renderToday(){
   let h=weekStrip()+`<div class="hd"><h2>${isT?'':'📅 '}${WD[t0.getDay()][0].toUpperCase()+WD[t0.getDay()].slice(1)} ${t0.getDate()} ${MONL[t0.getMonth()]}</h2>${tot?`<span class="prog"><span class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></span>${done} av ${tot} klara${min?` · ca ${min} min kvar`:''}</span>`:''}</div>`;
   if(!isT)h+=`<button class="mv" data-a="seltoday" style="margin:4px 0 10px">← Tillbaka till idag</button>`;
   const mood=moodNote();if(mood&&isT)h+=`<p class="calm" style="margin:10px 0">${mood}</p>`;
-  if(isT)h+=`<button class="bigbtn" data-a="havetime">⏱️<span>Jag har en stund – välj åt mig<small>Säg hur lång tid du har, så väljer appen vad du ska göra</small></span></button>`;
+  if(isT)h+=`<button class="bigbtn" data-a="havetime">⏱️<span>Jag har en stund – välj åt mig<small>Säg hur lång tid du har, så väljer appen vad du ska göra</small></span></button>`+lekHtml()+mixBtn();
   if(tot){h+=td.map(srow).join('');if(done===tot&&isT)h+=`<p class="calm" style="margin-top:14px"><b>Allt för idag är klart! 🎉</b> Ta ledigt resten av dagen – det har du förtjänat.</p>`}
   else if(!isT)h+=`<p class="calm">Inget planerat den här dagen.</p>`;
   else h+=`<p class="calm">Inget särskilt planerat idag. Steget högst upp är det viktigaste just nu – gör det om du orkar.</p>`;
@@ -499,11 +516,11 @@ function renderDetail(){const ov=$('#dov'),t=tasks.find(x=>x.id===openId);if(!t)
   ov.classList.add('on');$('#dpanel').innerHTML=`<button class="back" data-a="closedet">← Tillbaka</button>`+card(t,true)}
 function renderHead(){const [ti,tip]=VT[view]||VT.idag;$('#vhead').innerHTML=`<h2>${esc(ti)}</h2><p class="vtip"><b>Tips:</b><span>${esc(view==='idag'?tipToday():tip)}</span></p>`}
 function renderPlugg(){const L=openTasks().filter(t=>t.typ==='prov'||t.video||quizFor(t.id).length);
-  let h='';
+  let h=lrPluggTop();
   const qz=L.filter(t=>quizFor(t.id).length);
   if(qz.length)h+=`<h2 style="font-size:21px;margin-top:26px">📝 Quiz</h2><div class="hub">${qz.map(t=>{const du=quizFor(t.id).filter(q=>qDue(q)).length;return `<div class="hubc"><h3>${esc(t.titel)}</h3><p>${quizFor(t.id).length} frågor · ${du} att repetera idag · ${esc(dueTxt(t))}</p><button class="btn pri" data-a="quiz" data-id="${esc(t.id)}">Starta quiz</button></div>`}).join('')}</div>`;
   const grp=[...new Set(cards.map(c=>c.grupp))];
-  if(grp.length)h+=`<h2 style="font-size:21px;margin-top:26px">🃏 Flashcards</h2><div class="hub">${grp.map(g=>`<div class="hubc"><h3>${esc(g)}</h3><p>${cards.filter(c=>c.grupp===g).length} kort · tryck för att vända, svep åt höger om du kunde</p><button class="btn pri" data-a="cards" data-g="${esc(g)}">Öva kort</button></div>`).join('')}</div>`;
+  if(grp.length)h+=`<h2 style="font-size:21px;margin-top:26px">🃏 Flashcards</h2><div class="hub">${grp.map(g=>`<div class="hubc"><h3>${esc(g)}</h3><p>${cards.filter(c=>c.grupp===g).length} kort${(()=>{const n=cards.filter(c=>c.grupp===g&&(isDue({kind:'k',id:c.id})||inFel({kind:'k',id:c.id}))).length;return n?` · <b style="color:var(--ink)">${n} att repetera idag</b>`:''})()} · svep åt höger om du kunde</p><button class="btn pri" data-a="cards" data-g="${esc(g)}">Öva kort</button></div>`).join('')}</div>`;
   const fk=fKurser();
   if(fk.length)h+=`<h2 style="font-size:21px;margin-top:26px">📐 Formelsamlingar</h2><div class="hub">${fk.map(k=>{const n=content.formler.filter(x=>x.kurs===k).length;return `<div class="hubc"><h3>${esc(k==='Övergripande information'?'Enheter (alla kurser)':k)}</h3><p>${n} ${n===1?'formel':'formler'} med förklaring och räknat exempel</p><button class="btn pri" data-a="formler" data-k="${esc(k)}">Öppna</button></div>`}).join('')}</div>`;
   const pr=L.filter(t=>t.typ==='prov');
@@ -537,7 +554,7 @@ function drawQuiz(){const p=$('#qpanel');if(!qs)return;const n=qs.qs.length;
    q.alt.map((o,k)=>`<button class="opt${a!=null?(k===q.ratt?' right':k===a?' wrong':''):''}" data-q="opt" data-k="${k}" ${a!=null?'disabled':''}>${esc(o)}</button>`).join('')+
    (a!=null?`<div class="fb"><b>${a===q.ratt?'Rätt! ✓':'Inte riktigt.'}</b>${a!==q.ratt?' <i>(Den kommer tillbaka imorgon.)</i>':''} ${esc(q.forkl||'')}</div><div class="acts"><button class="btn pri" data-q="next">${qs.i+1<n?'Nästa fråga':'Se resultat'}</button></div>`:`<div class="acts" style="margin-top:8px"><button class="btn ghost" data-q="close">Avbryt</button></div>`)}
 $('#qov').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(e.target.id==='qov'){qs=null;$('#qov').classList.remove('on');return}if(!b)return;const a=b.dataset.q;
-  if(a==='opt'&&qs.ans==null){qs.ans=+b.dataset.k;const q=qs.qs[qs.i],ok=qs.ans===q.ratt;if(ok)qs.score++;srUpdate(q,ok);drawQuiz()}
+  if(a==='opt'&&qs.ans==null){qs.ans=+b.dataset.k;const q=qs.qs[qs.i],ok=qs.ans===q.ratt;if(ok)qs.score++;srRec({kind:'q',id:q.id,kurs:qKurs(q),omr:qOmr(q),d:q},ok);drawQuiz()}
   else if(a==='next'){qs.i++;qs.ans=null;drawQuiz()}
   else if(a==='again')startQuiz(qs.id);
   else if(a==='close'){qs=null;$('#qov').classList.remove('on')}});
@@ -545,7 +562,7 @@ $('#qov').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(e
 let focusMin=15,selDay=null,tts=null,dbh=null,moods={},qstat={},cards=[],lia=[],lastMood=0;
 function startFocus(m){focusMin=m;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}clearInterval(timer);tEnd=Date.now()+m*60e3;timer=setInterval(tick,1000);renderNow();window.scrollTo({top:0,behavior:'smooth'})}
 const openG=html=>{$('#gpanel').innerHTML=html;$('#gov').classList.add('on')};
-const closeG=()=>{$('#gov').classList.remove('on');fcS=null};
+const closeG=()=>{$('#gov').classList.remove('on');fcS=null;lr=null};
 $('#gov').addEventListener('click',e=>{if(e.target.id==='gov')closeG()});
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 /* 3. veckoremsa */
@@ -587,11 +604,11 @@ async function say(lines){if(!tts)return;try{await tts.speak(lines.filter(Boolea
 let fcS=null,content={kort:[],formler:[]},dbCards=[];
 const FORMLER_SKIP=['Övergripande information'];
 function mergeCards(){const by={};for(const c of dbCards)by[c.id]=c;for(const c of content.kort)by[c.id]=Object.assign({},by[c.id]||{},c);
-  const fc=content.formler.filter(x=>!FORMLER_SKIP.includes(x.kurs)).map(x=>({id:'F-'+x.id,grupp:'Formler: '+x.kurs,fram:x.namn,bak:x.f,forkl:x.forkl,ex:x.ex}));
+  const fc=content.formler.filter(x=>!FORMLER_SKIP.includes(x.kurs)).map(x=>({id:'F-'+x.id,grupp:'Formler: '+x.kurs,kurs:x.kurs,omr:x.omr,fram:x.namn,bak:x.f,forkl:x.forkl,ex:x.ex}));
   cards=[...Object.values(by),...fc].filter(c=>c.fram&&c.bak)}
-const CONTENT_URL=window.SK_STANDALONE?'innehall.json':'/_blob/947788f4177f7044a38ec2f565b69461';
+const CONTENT_URL=window.SK_STANDALONE?'innehall.json':'/_blob/7532777d5051188d5d223eefacd1014d';
 async function loadContent(){try{const r=await fetch(CONTENT_URL,{cache:'no-cache'});if(!r.ok)return;const j=await r.json();
-  content={kort:Array.isArray(j.kort)?j.kort:[],formler:Array.isArray(j.formler)?j.formler:[]};mergeCards();if(view==='plugg'||view==='kurs')render()}catch(e){}}
+  const A=x=>Array.isArray(x)?x:[];base={kort:A(j.kort),formler:A(j.formler),ovningar:A(j.ovningar),forklara:A(j.forklara),quiz:A(j.quiz)};content.quizomr=j.quizomr||{};content.provomr=j.provomr||{};mergeAll();if(view==='plugg'||view==='kurs'||view==='idag')render()}catch(e){}}
 const cardBack=c=>`<div class="fb-ans">${esc(c.bak)}</div>${c.forkl?`<p class="fb-forkl">${esc(c.forkl)}</p>`:''}${c.ex?`<p class="fb-ex"><b>Exempel:</b> ${esc(c.ex)}</p>`:''}`;
 const fKurser=()=>{const o=[];for(const x of content.formler)if(!o.includes(x.kurs))o.push(x.kurs);return o};
 function showFormler(k){const L=content.formler.filter(x=>x.kurs===k);const om=[];for(const x of L)if(!om.includes(x.omr))om.push(x.omr);
@@ -603,12 +620,204 @@ function showFormler(k){const L=content.formler.filter(x=>x.kurs===k);const om=[
   ${om.map(o=>`<h4 class="fml-h">${esc(o)}</h4>${L.filter(x=>x.omr===o).map(one).join('')}`).join('')}
   ${enh.length?`<h4 class="fml-h">Enheter</h4>${enh.map(one).join('')}`:''}
   <div class="acts" style="margin-top:14px">${!FORMLER_SKIP.includes(k)?`<button class="btn pri" data-a="cards" data-g="${esc('Formler: '+k)}">Öva formlerna som kort</button>`:''}<button class="btn ghost" data-a="gclose">Stäng</button></div>`)}
-function startCards(g){const L=cards.filter(c=>c.grupp===g).slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}fcS={g,q:L,n:L.length,ok:0,flip:false};drawCard()}
+function startCards(g){lr=null;const it=c=>({kind:'k',id:c.id}),A=shuf(cards.filter(c=>c.grupp===g));const L=[...A.filter(c=>inFel(it(c))),...A.filter(c=>isDue(it(c))&&!inFel(it(c))),...A.filter(c=>!stOf(it(c))),...A.filter(c=>stOf(it(c))&&!isDue(it(c))&&!inFel(it(c)))];fcS={g,q:L,n:L.length,ok:0,flip:false,seen:new Set()};drawCard()}
 function drawCard(){if(!fcS)return;if(!fcS.q.length){openG(`<h3>Klart! Du kunde alla ${fcS.n} kort 🎉</h3><p class="hint">Kör igen imorgon så sitter de ännu bättre.</p><div class="acts"><button class="btn pri" data-a="cards" data-g="${esc(fcS.g)}">Igen</button><button class="btn ghost" data-a="gclose">Stäng</button></div>`);return}
   const c=fcS.q[0];openG(`<p class="qn">${esc(fcS.g)} · ${fcS.ok} av ${fcS.n} klara</p><div class="qzbar"><i style="width:${fcS.ok/fcS.n*100}%"></i></div><div class="fc"><div class="fcard${fcS.flip?' back':''}" id="fcard" data-a="flip" role="button" tabindex="0" aria-label="Vänd kortet">${fcS.flip?cardBack(c):esc(c.fram)}</div></div>
   ${fcS.flip?`<div class="acts"><button class="btn red" data-a="fcno">↺ Igen</button><button class="btn pri" data-a="fcok">Kunde ✓</button>${tts?`<button class="btn" data-a="fcsay">🔊</button>`:''}</div>`:`<div class="acts"><button class="btn pri" data-a="flip">Vänd kortet</button>${tts?`<button class="btn" data-a="fcsay">🔊</button>`:''}<button class="btn ghost" data-a="gclose">Stäng</button></div>`}`);
   const el=$('#fcard');let x0=null;el.addEventListener('pointerdown',e=>{x0=e.clientX});el.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(fcS&&fcS.flip&&Math.abs(dx)>60){fcAns(dx>0)}})}
-function fcAns(ok){const c=fcS.q.shift();if(ok)fcS.ok++;else fcS.q.push(c);fcS.flip=false;drawCard()}
+function fcAns(ok){const c=fcS.q.shift();if(!fcS.seen.has(c.id)){fcS.seen.add(c.id);srRec({kind:'k',id:c.id,kurs:c.kurs||'',omr:c.omr||'Allmänt',d:c},ok)}if(ok)fcS.ok++;else fcS.q.push(c);fcS.flip=false;drawCard()}
+/* ===== 10. Inlärning: räkna, övningsprov, dagens mix, felbank, förklara, efter lektionen, kunskapskarta ===== */
+let larstat={},dbOv=[],dbFk=[],dbFormler=[],dbQuiz=[],provres=[],base={kort:[],formler:[],ovningar:[],forklara:[],quiz:[]},lr=null;
+const mergedL=(a,b)=>{const by={};for(const x of a||[])if(x&&x.id)by[x.id]=x;for(const x of b||[])if(x&&x.id)by[x.id]=Object.assign({},by[x.id]||{},x);return Object.values(by)};
+function mergeAll(){content.formler=mergedL(base.formler,dbFormler);content.ovningar=mergedL(base.ovningar,dbOv);content.forklara=mergedL(base.forklara,dbFk);
+  content.kort=base.kort;quiz=mergedL(dbQuiz,base.quiz);mergeCards()}
+/* säker formelräknare – ingen eval */
+const VS=[[-10,2.31],[-5,3.37],[0,4.85],[5,6.8],[10,9.4],[15,12.8],[20,17.3],[25,23.0]];
+function vsT(T){if(T<=VS[0][0])return VS[0][1];for(let i=1;i<VS.length;i++){const [a,va]=VS[i-1],[b,vb]=VS[i];if(T<=b)return va+(vb-va)*(T-a)/(b-a)}return VS[VS.length-1][1]}
+function calc(expr,V){const s=String(expr).replace(/\s+/g,'');let i=0;const F={sqrt:Math.sqrt,log10:Math.log10,max:Math.max,min:Math.min,abs:Math.abs,vs:vsT};
+  const atom=()=>{const m=/^\d+(\.\d+)?(e[+-]?\d+)?/i.exec(s.slice(i));if(m){i+=m[0].length;return parseFloat(m[0])}
+    const n=/^[A-Za-z_]\w*/.exec(s.slice(i));if(n){i+=n[0].length;const k=n[0];
+      if(s[i]==='('){i++;const a=[sum()];while(s[i]===','){i++;a.push(sum())}if(s[i++]!==')'||!F[k])throw new Error('f');return F[k](...a)}
+      if(k==='pi')return Math.PI;if(!(k in V))throw new Error('v');return +V[k]}
+    if(s[i]==='('){i++;const v=sum();if(s[i++]!==')')throw new Error('p');return v}
+    if(s[i]==='-'){i++;return -pw()}throw new Error('x')};
+  const pw=()=>{const b=atom();if(s[i]==='^'){i++;return Math.pow(b,pw())}return b};
+  const term=()=>{let v=pw();while(s[i]==='*'||s[i]==='/'){const o=s[i++],r=pw();v=o==='*'?v*r:v/r}return v};
+  const sum=()=>{let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++],r=term();v=o==='+'?v+r:v-r}return v};
+  const r=sum();if(i<s.length||!isFinite(r))throw new Error('end');return r}
+const decs=x=>{const s=String(x);return s.includes('.')?s.split('.')[1].length:0};
+const fnum=(x,d)=>(+x).toLocaleString('sv-SE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function inst(o){const V={},vd={};for(const [k,sp] of Object.entries(o.vars||{})){
+    if(Array.isArray(sp)){const [a,b,st]=sp,n=Math.max(0,Math.round((b-a)/st));V[k]=+(a+st*Math.floor(Math.random()*(n+1))).toFixed(decs(st));vd[k]=decs(st)}
+    else if(sp&&Array.isArray(sp.val)){V[k]=sp.val[Math.floor(Math.random()*sp.val.length)];vd[k]=Math.max(...sp.val.map(decs))}}
+  const D={};for(const [k,v] of Object.entries(o.calc||{})){try{D[k]=+calc(v[0],V).toFixed(v[1]);vd[k]=v[1]}catch(e){D[k]=NaN}}
+  let steg;try{steg=(o.steg||[]).map(s=>Object.assign({},s,{v:calc(s.e,V)}))}catch(e){steg=null}
+  return{V,D,vd,steg}}
+const otext=(o,I)=>esc(o.text||'').replace(/\{(\w+)\}/g,(m,k)=>k in I.D?fnum(I.D[k],I.vd[k]):k in I.V?fnum(I.V[k],I.vd[k]):m);
+const pnum=s=>{const t=String(s||'').replace(/\s| /g,'').replace(',','.').replace(/[^\d.eE+-]/g,'');return t===''?NaN:parseFloat(t)};
+const near=(x,v,d)=>isFinite(x)&&Math.abs(x-v)<=Math.max(Math.abs(v)*0.02,0.5*Math.pow(10,-(d||0)));
+/* lärobjekt */
+const qKurs=q=>q.kurs||((tasks.find(t=>t.id===q.prov)||{}).kurs)||'';
+const qOmr=q=>q.omr||(content.quizomr||{})[q.id]||'Allmänt';
+function pool(){const P=[];
+  for(const q of quiz)if(Array.isArray(q.alt)&&q.alt.length>1)P.push({kind:'q',id:q.id,kurs:qKurs(q),omr:qOmr(q),d:q});
+  for(const c of cards)P.push({kind:'k',id:c.id,kurs:c.kurs||'',omr:c.omr||'Allmänt',d:c});
+  for(const o of content.ovningar||[])if(o.steg&&o.steg.length&&o.kurs)P.push({kind:'o',id:o.id,kurs:o.kurs,omr:o.omr||'Allmänt',d:o});
+  for(const f of content.forklara||[])if(f.q&&f.kurs)P.push({kind:'f',id:f.id,kurs:f.kurs,omr:f.omr||'Allmänt',d:f});
+  return P.filter(x=>x.kurs)}
+const skey=it=>it.kind+'-'+it.id,stOf=it=>larstat[skey(it)];
+const isDue=it=>{const s=stOf(it);return !!(s&&s.next&&s.next<=iso(today()))};
+const inFel=it=>{const s=stOf(it);return !!(s&&s.miss)};
+async function lsSet(k,v){larstat[k]=v;if(dbh){try{await dbh.collection('larstat').doc(k).set(v)}catch(e){}}}
+async function srRec(it,ok){const k=skey(it),s=Object.assign({box:0,n:0,ok:0,streak:0,miss:false},larstat[k]||{});
+  s.n++;if(ok){s.ok++;s.streak++;s.box=Math.min(s.box+1,IV.length-1);if(s.streak>=2)s.miss=false}else{s.streak=0;s.box=0;s.miss=true}
+  s.next=iso(addDays(today(),ok?IV[s.box]:1));s.last=iso(today());s.kurs=it.kurs;s.omr=it.omr;
+  if(it.kind==='q')srUpdate(it.d,ok);await lsSet(k,s)}
+function mastery(items){let seen=0,sum=0;for(const it of items){const s=stOf(it);if(!s)continue;seen++;sum+=s.miss?0.15:s.box>=2?1:s.box>=1?0.65:0.3}
+  const sc=seen?sum/seen:0,cov=items.length?seen/items.length:0;return{seen,n:items.length,col:!seen?'gra':sc>=0.75&&cov>=0.5?'gron':sc>=0.45?'gul':'rod'}}
+const KIND={q:'Quiz',k:'Kort',o:'Räkna',f:'Förklara'},MIN={q:.6,k:.4,o:2.5,f:2.5},COL={gra:'Inte övat än',rod:'Behöver övas',gul:'På väg',gron:'Sitter bra'};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function interleave(L){const by={},ks=[];for(const x of L){if(!by[x.omr]){by[x.omr]=[];ks.push(x.omr)}by[x.omr].push(x)}const out=[];let any=true;while(any){any=false;for(const k of ks){const x=by[k].shift();if(x){out.push(x);any=true}}}return out}
+function urgent(){const m={};for(const t of tasks){if(t.klar||!t.kurs)continue;const d=diff(t);if(d!=null&&d>=0&&d<=14)m[t.kurs]=Math.max(m[t.kurs]||0,15-d)}return m}
+const lkurser=()=>{const o=[];for(const x of pool())if(!o.includes(x.kurs))o.push(x.kurs);return o};
+const komr=k=>{const o=[];for(const x of pool())if(x.kurs===k&&!o.includes(x.omr))o.push(x.omr);return o};
+/* byggare */
+function buildMix(f){f=f||{};const budget=f.min||10,urg=urgent(),w=x=>urg[x.kurs]||0;
+  const P=pool().filter(x=>(!f.kurs||x.kurs===f.kurs)&&(!f.omr||x.omr===f.omr));
+  const fel=shuf(P.filter(inFel)),due=P.filter(x=>isDue(x)&&!inFel(x)).sort((a,b)=>stOf(a).next.localeCompare(stOf(b).next)||w(b)-w(a));
+  const neu=shuf(P.filter(x=>!stOf(x))).sort((a,b)=>w(b)-w(a)),rest=shuf(P.filter(x=>stOf(x)&&!isDue(x)&&!inFel(x))).sort((a,b)=>w(b)-w(a));
+  const out=[];let t=0;const cnt=k=>out.filter(y=>y.kind===k).length;
+  const add=x=>{if(!x||out.includes(x)||t+MIN[x.kind]>budget+1)return;if(x.kind==='o'&&cnt('o')>=2)return;if(x.kind==='f'&&cnt('f')>=1)return;out.push(x);t+=MIN[x.kind]};
+  fel.slice(0,3).forEach(add);const all=[...due,...neu,...rest];add(all.find(x=>x.kind==='o'));if(budget>=10)add(all.find(x=>x.kind==='f'));
+  for(const x of all){if(t>=budget)break;add(x)}return interleave(out)}
+const provList=()=>openTasks().filter(t=>t.typ==='prov'&&diff(t)!=null&&diff(t)>=0&&pool().filter(x=>x.kurs===t.kurs).length>=5);
+function provItems(t){const om=(content.provomr||{})[t.id]||null,P=pool().filter(x=>x.kurs===t.kurs&&(!om||om.includes(x.omr)));
+  const q=[...shuf(P.filter(x=>x.kind==='q'&&x.d.prov===t.id)),...shuf(P.filter(x=>x.kind==='q'&&x.d.prov!==t.id))].slice(0,10);
+  const kk=q.length<6?shuf(P.filter(x=>x.kind==='k')).slice(0,6-q.length):[];
+  return[...q,...kk,...interleave(shuf(P.filter(x=>x.kind==='o'))).slice(0,3),...interleave(shuf(P.filter(x=>x.kind==='f'))).slice(0,2)]}
+const stem=w=>w.toLowerCase().replace(/[^a-zåäö]/g,'').slice(0,5);
+const words=s=>String(s||'').split(/[\s,.:;–\-()/]+/).filter(w=>w.length>=4).map(stem);
+function lekItems(e){const W=new Set(words(e.titel)),P=pool().filter(x=>x.kurs===e.kurs&&x.kind!=='f');
+  const sc=x=>words([x.omr,x.d.q,x.d.fram,x.d.bak,x.d.titel,x.d.text].join(' ')).filter(w=>W.has(w)).length;
+  const L=shuf(P).sort((a,b)=>sc(b)-sc(a));return L.slice(0,3)}
+function lekToday(){const t0=today(),y=addDays(t0,-1),now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  return events.filter(e=>{const d=pd(e.datum);if(!d||(+d!==+t0&&+d!==+y))return false;if(/lov|startar|slutar|studiebes|prov|redovisning/i.test(e.titel||''))return false;
+    if(+d===+t0){if(!e.tid)return false;const [h,m]=e.tid.split(':').map(Number);if(nm<h*60+m+90)return false}
+    return !larstat['lek-'+e.id]&&pool().filter(x=>x.kurs===e.kurs).length>=3})}
+/* spelaren */
+function startRun(title,items,opt){if(!items||!items.length){toast('Inget att öva här just nu');return}fcS=null;
+  lr={title,items:items.slice(),i:0,res:[],t0:Date.now(),opt:opt||{}};newState();drawRun()}
+function newState(){const it=lr.items[lr.i];if(!it){lr.st=null;return}lr.st={flip:false,ans:null,done:false,hint:0,txt:''};
+  if(it.kind==='o'){const s=stOf(it);lr.st.mode=lr.opt.mode||(lr.opt.prov?'själv':(!s||!s.n)?'exempel':(s.box>=2?'själv':'delvis'));lr.st.I=inst(it.d);if(!lr.st.I.steg)lr.st.mode='trasig'}}
+function solHtml(it,I,upto){return `<ol class="lr-steps">${I.steg.slice(0,upto).map(s=>`<li><span>${esc(s.t)}</span> = <b>${fnum(s.v,s.d||0)}</b> ${esc(s.u||'')}</li>`).join('')}</ol>`}
+function drawRun(){if(!lr)return;const n=lr.items.length;
+  if(lr.i>=n){drawRunDone();return}
+  const it=lr.items[lr.i],st=lr.st,d=it.d;const mins=Math.floor((Date.now()-lr.t0)/60000);
+  let h=`<div class="lr"><p class="qn">${esc(lr.title)} · ${lr.i+1} av ${n}${lr.opt.prov?` · ⏱️ ${mins} min`:''}</p><div class="qzbar"><i style="width:${lr.i/n*100}%"></i></div>
+  <p class="lr-tag"><span>${KIND[it.kind]}</span>${esc(it.omr)}${lr.opt.visaKurs?' · '+esc(it.kurs):''}</p>`;
+  const nextBtn=`<div class="acts"><button class="btn pri" data-a="lr-next">${lr.i+1<n?'Nästa':'Se resultat'}</button></div>`;
+  if(it.kind==='q'){h+=`<p class="qq">${esc(d.q)}</p>`+d.alt.map((o,k)=>`<button class="opt${st.ans!=null?(k===d.ratt?' right':k===st.ans?' wrong':''):''}" data-a="lr-opt" data-k="${k}" ${st.ans!=null?'disabled':''}>${esc(o)}</button>`).join('');
+    if(st.ans!=null)h+=`<div class="fb"><b>${st.ans===d.ratt?'Rätt! ✓':'Inte riktigt.'}</b> ${esc(d.forkl||'')}</div>`+nextBtn}
+  else if(it.kind==='k'){h+=`<div class="fc"><div class="fcard${st.flip?' back':''}" data-a="lr-flip" role="button" tabindex="0">${st.flip?cardBack(d):esc(d.fram)}</div></div>`;
+    h+=st.flip?(st.done?nextBtn:`<div class="acts"><button class="btn red" data-a="lr-kn">Kunde inte</button><button class="btn pri" data-a="lr-ky">Kunde ✓</button></div>`):`<div class="acts"><button class="btn pri" data-a="lr-flip">Vänd kortet</button></div>`}
+  else if(it.kind==='o'){const I=st.I;h+=`<p class="qq" style="font-size:21px">${esc(d.titel||'Räkna')}</p><p class="lr-text">${otext(d,I)}</p>`;
+    if(st.mode==='trasig')h+=`<p class="msg err">Den här uppgiften gick inte att räkna ut. Hoppa över den.</p>`+nextBtn;
+    else if(st.mode==='exempel')h+=`<p class="hint"><b>Exempel – så här räknar man:</b></p>${solHtml(it,I,I.steg.length)}<p class="hint">Nu får du en likadan uppgift med nya siffror.</p><div class="acts"><button class="btn pri" data-a="lr-try">Prova själv →</button></div>`;
+    else{const last=I.steg[I.steg.length-1],shown=st.mode==='delvis'?I.steg.length-1:0;
+      if(shown)h+=solHtml(it,I,shown);
+      if(st.mode==='själv'&&!st.done&&st.hint)h+=`<ol class="lr-steps hint">${I.steg.slice(0,st.hint).map(s=>`<li>${esc(s.t)}</li>`).join('')}</ol>`;
+      if(!st.done)h+=`<label class="f" for="lr-in">${st.mode==='delvis'?esc(last.t):'Ditt svar'} (${esc(last.u||'')})</label><div class="acts" style="margin-top:4px"><input id="lr-in" class="lr-in" inputmode="decimal" autocomplete="off" placeholder="t.ex. 12,5"><button class="btn pri" data-a="lr-ans">Svara</button></div>
+        <div class="acts">${st.mode==='själv'&&st.hint<I.steg.length?`<button class="btn" data-a="lr-hint">💡 Ledtråd</button>`:''}<button class="btn ghost" data-a="lr-show">Visa lösningen</button></div>`;
+      else h+=`<div class="fb"><b>${st.ok?'Rätt! ✓':'Inte riktigt.'}</b> ${st.ans!=null&&isFinite(st.ans)?`Du svarade ${fnum(st.ans,last.d||0)}. `:''}Rätt svar: <b>${fnum(last.v,last.d||0)} ${esc(last.u||'')}</b></div><p class="hint">Hela lösningen:</p>${solHtml(it,I,I.steg.length)}
+        <div class="acts"><button class="btn pri" data-a="lr-next">${lr.i+1<n?'Nästa':'Se resultat'}</button>${!lr.opt.prov?`<button class="btn" data-a="lr-again1">En till med nya siffror</button>`:''}</div>`}}
+  else if(it.kind==='f'){h+=`<p class="qq" style="font-size:21px">${esc(d.q)}</p>`;
+    if(!st.done&&!st.check)h+=`<label class="f" for="lr-txt">Skriv med egna ord (2–4 meningar räcker)</label><textarea id="lr-txt" style="min-height:120px">${esc(st.txt)}</textarea>
+      <div class="acts"><button class="btn pri" data-a="lr-fk">${sample?'Rätta mitt svar':'Jämför med modellsvaret'}</button><button class="btn ghost" data-a="lr-fno">Jag vet inte – visa svaret</button></div><p class="msg" id="lr-msg"></p>`;
+    else{const hits=(d.nyckel||[]).map(k=>{let re;try{re=new RegExp(k,'i')}catch(e){re=null}return{k:k.split('|').slice(0,2).join(' / ').replace(/\\|\?/g,''),ok:!!(re&&re.test(st.txt))}});
+      h+=`<div class="fb"><b>Ditt svar:</b> ${esc(st.txt||'–')}</div>`;
+      if(st.ai)h+=`<div class="fb"><b>${st.ai.poang>=2?'Bra förklarat! ✓':st.ai.poang>=1?'Nästan!':'Inte riktigt än.'}</b> ${esc(st.ai.bra||'')} ${st.ai.saknas?'<br><b>Det här saknas:</b> '+esc(st.ai.saknas):''}</div>`;
+      else if(hits.length)h+=`<p class="hint">Viktiga ord: ${hits.map(x=>`<span class="kw${x.ok?' ok':''}">${x.ok?'✓':'○'} ${esc(x.k)}</span>`).join(' ')}</p>`;
+      h+=`<p class="fb-ex"><b>Modellsvar:</b> ${esc(d.modell||'')}</p>`;
+      h+=st.done?nextBtn:`<div class="acts"><button class="btn red" data-a="lr-fself" data-ok="0">Inte riktigt</button><button class="btn pri" data-a="lr-fself" data-ok="1">Jag hade med det viktigaste ✓</button></div>`}}
+  h+=`<div class="acts" style="margin-top:6px"><button class="btn ghost" data-a="lr-stop">Avsluta</button></div></div>`;
+  openG(h);const inp=$('#lr-in');if(inp)setTimeout(()=>inp.focus(),30)}
+async function lrRecord(ok){const it=lr.items[lr.i];lr.st.done=true;lr.st.ok=ok;lr.res.push({it,ok});await srRec(it,ok)}
+function drawRunDone(){const r=lr.res,ok=r.filter(x=>x.ok).length,n=r.length,mins=Math.max(1,Math.round((Date.now()-lr.t0)/60000)),wrong=r.filter(x=>!x.ok).map(x=>x.it);
+  const om={};for(const x of r){const o=om[x.it.omr]=om[x.it.omr]||{ok:0,n:0};o.n++;if(x.ok)o.ok++}
+  if(lr.opt.onDone)try{lr.opt.onDone({ok,n,mins,om})}catch(e){}
+  openG(`<div class="lr"><h3>${n?`Klart! ${ok} av ${n} rätt`:'Klart!'}</h3><div class="qzbar"><i style="width:${n?ok/n*100:0}%"></i></div>
+  <p class="hint">${mins} min · ${n&&ok===n?'Perfekt! 🎉':n&&ok>=n*0.7?'Riktigt bra jobbat!':'Bra att du övade – det du missade kommer tillbaka snart.'}</p>
+  ${Object.keys(om).length>1?`<ul class="lr-om">${Object.entries(om).map(([k,v])=>`<li><span>${esc(k)}</span><b>${v.ok} av ${v.n}</b></li>`).join('')}</ul>`:''}
+  ${wrong.length?`<p class="hint">${wrong.length} ${wrong.length===1?'sak ligger':'saker ligger'} nu i felbanken och kommer tillbaka tills du klarat ${wrong.length===1?'den':'dem'} två gånger i rad.</p>`:''}
+  <div class="acts">${wrong.length?`<button class="btn pri" data-a="lr-wrong">Öva det jag missade nu</button>`:''}<button class="btn${wrong.length?'':' pri'}" data-a="lr-close">Stäng</button></div></div>`);
+  lr.wrong=wrong}
+async function lrClick(a,b){const it=lr&&lr.items[lr.i],st=lr&&lr.st;
+  if(a==='lr-stop'||a==='lr-close'){lr=null;closeG();render();return true}
+  if(!lr)return false;
+  if(a==='lr-wrong'){const w=lr.wrong||[];startRun('Öva det du missade',w);return true}
+  if(a==='lr-next'){lr.i++;newState();drawRun();return true}
+  if(!it)return false;
+  if(a==='lr-opt'&&st.ans==null){st.ans=+b.dataset.k;await lrRecord(st.ans===it.d.ratt);drawRun();return true}
+  if(a==='lr-flip'&&!st.done){st.flip=!st.flip;drawRun();return true}
+  if(a==='lr-ky'||a==='lr-kn'){await lrRecord(a==='lr-ky');lr.i++;newState();drawRun();return true}
+  if(a==='lr-try'){st.mode='delvis';st.I=inst(it.d);drawRun();return true}
+  if(a==='lr-hint'){st.hint++;drawRun();return true}
+  if(a==='lr-ans'||a==='lr-show'){const last=st.I.steg[st.I.steg.length-1];const v=a==='lr-show'?NaN:pnum(($('#lr-in')||{}).value);
+    if(a==='lr-ans'&&!isFinite(v)){toast('Skriv ett tal, t.ex. 12,5');return true}st.ans=v;await lrRecord(a==='lr-ans'&&near(v,last.v,last.d));drawRun();return true}
+  if(a==='lr-again1'){lr.items.splice(lr.i+1,0,it);lr.i++;newState();if(lr.st.mode==='exempel')lr.st.mode='delvis';drawRun();return true}
+  if(a==='lr-fno'){st.txt='';st.check=true;await lrRecord(false);drawRun();return true}
+  if(a==='lr-fk'){st.txt=(($('#lr-txt')||{}).value||'').trim();if(st.txt.length<8){toast('Skriv några ord först – eller tryck "Jag vet inte"');return true}
+    if(sample){const m=$('#lr-msg');b.disabled=true;if(m)m.textContent='Claude läser ditt svar …';
+      try{const r=await sample.json(`Du rättar en elevs svar i kursen "${it.kurs}" på en yrkeshögskola (bygg). Eleven har ADHD: var vänlig, kort och konkret, på svenska. Bedöm bara innehållet, inte stavning.\nFråga: ${it.d.q}\nModellsvar: ${it.d.modell}\nElevens svar: ${st.txt}\nGe poäng 0 (fel eller saknar det viktigaste), 1 (delvis rätt) eller 2 (rätt och tydligt). Svara ENDAST med JSON: {"poang":0,"bra":"en mening om vad som var bra","saknas":"en mening om det viktigaste som saknas eller är fel, tom sträng om inget"}`,{modelTier:'quick'});
+        st.ai={poang:Math.max(0,Math.min(2,+r.poang||0)),bra:String(r.bra||''),saknas:String(r.saknas||'')};st.check=true;await lrRecord(st.ai.poang>=2);drawRun()}
+      catch(e){st.check=true;drawRun()}return true}
+    st.check=true;drawRun();return true}
+  if(a==='lr-fself'){await lrRecord(b.dataset.ok==='1');drawRun();return true}
+  return false}
+/* paneler */
+function showFel(){const F=pool().filter(inFel);if(!F.length){openG(`<h3>🔁 Felbanken är tom</h3><p class="hint">Allt du svarat fel på hamnar här. Just nu finns inget – bra jobbat!</p><div class="acts"><button class="btn pri" data-a="gclose">Stäng</button></div>`);return}
+  const by={};for(const x of F)(by[x.kurs]=by[x.kurs]||[]).push(x);
+  openG(`<h3>🔁 Felbanken · ${F.length} st</h3><p class="hint">Här ligger det du missat. Klarar du något två gånger i rad försvinner det härifrån.</p>
+  ${Object.entries(by).map(([k,L])=>`<h4 class="fml-h">${esc(k)}</h4><ul class="lr-om">${L.map(x=>`<li><span>${esc(x.d.q||x.d.fram||x.d.titel||'')}</span><b>${KIND[x.kind]}</b></li>`).join('')}</ul>`).join('')}
+  <div class="acts" style="margin-top:12px"><button class="btn pri" data-a="felrun">Öva felbanken</button><button class="btn ghost" data-a="gclose">Stäng</button></div>`)}
+function showOvList(k){const L=(content.ovningar||[]).filter(o=>o.kurs===k);const om=[];for(const o of L)if(!om.includes(o.omr))om.push(o.omr);
+  const dot=o=>{const m=mastery([{kind:'o',id:o.id}]);return `<span class="mdot ${m.col}" title="${COL[m.col]}"></span>`};
+  openG(`<h3>🧮 Räkna: ${esc(k)}</h3><p class="hint">Första gången visas ett räknat exempel. Sen räknar du själv med nya siffror varje gång. Svaret får skilja ca 2 % (avrundning).</p>
+  <div class="acts"><button class="btn pri" data-a="ovmix" data-k="${esc(k)}">Blanda 5 uppgifter</button></div>
+  ${om.map(o=>`<h4 class="fml-h">${esc(o)}</h4>${L.filter(x=>x.omr===o).map(x=>`<button class="ovrow" data-a="ov1" data-id="${esc(x.id)}">${dot(x)}<span>${esc(x.titel||x.id)}</span><span aria-hidden="true">›</span></button>`).join('')}`).join('')}
+  <div class="acts" style="margin-top:14px"><button class="btn ghost" data-a="gclose">Stäng</button></div>`)}
+function kartaHtml(){const ks=lkurser();if(!ks.length)return'';const P=pool();
+  return `<h2 style="font-size:21px;margin-top:26px">🗺️ Kunskapskarta</h2><p class="hint" style="margin:4px 0 0">Tryck på ett område för att öva just det. <span class="mdot gron"></span> Sitter bra <span class="mdot gul"></span> På väg <span class="mdot rod"></span> Behöver övas <span class="mdot gra"></span> Inte övat än</p>
+  ${ks.map(k=>`<div class="karta"><h3>${esc(k)}</h3><div class="omrs">${komr(k).map(o=>{const m=mastery(P.filter(x=>x.kurs===k&&x.omr===o));return `<button class="omr ${m.col}" data-a="omrmix" data-k="${esc(k)}" data-o="${esc(o)}" title="${COL[m.col]}">${esc(o)}<small>${m.seen}/${m.n}</small></button>`}).join('')}</div></div>`).join('')}`}
+function mixBtn(){const P=pool();if(!P.length)return'';const f=P.filter(inFel).length,du=P.filter(x=>isDue(x)&&!inFel(x)).length,done=larstat['dag-'+iso(today())];
+  return `<button class="bigbtn mixb" data-a="mix">▶️<span>Dagens mix – 10 min${done?' ✓':''}<small>${done?'Klar för idag! Kör gärna en till.':'Blandat från dina kurser'}${f?` · ${f} i felbanken`:''}${du?` · ${du} att repetera`:''}</small></span></button>`}
+function lekHtml(){return lekToday().map(e=>`<button class="bigbtn" data-a="lek" data-id="${esc(e.id)}">🧠<span>5 min efter lektionen: ${esc(e.titel)}<small>${esc(e.kurs)} · 3 snabba frågor så att det fastnar</small></span></button>`).join('')}
+function lrAction(a,b){
+  if(a==='mix'){startRun('Dagens mix',buildMix({min:10}),{visaKurs:true,onDone:()=>lsSet('dag-'+iso(today()),{klar:true})});return true}
+  if(a==='omrmix'){startRun(b.dataset.o,buildMix({kurs:b.dataset.k,omr:b.dataset.o,min:8}));return true}
+  if(a==='felrun'){startRun('Felbanken',interleave(shuf(pool().filter(inFel))).slice(0,15),{visaKurs:true});return true}
+  if(a==='fel'){showFel();return true}
+  if(a==='ovlist'){showOvList(b.dataset.k);return true}
+  if(a==='ov1'){const it=pool().find(x=>x.kind==='o'&&x.id===b.dataset.id);if(it)startRun('Räkna',[it]);return true}
+  if(a==='ovmix'){const P=pool().filter(x=>x.kind==='o'&&x.kurs===b.dataset.k);const pr=[...P.filter(inFel),...P.filter(isDue),...shuf(P.filter(x=>!stOf(x))),...shuf(P)];const out=[];for(const x of pr)if(!out.includes(x)&&out.length<5)out.push(x);startRun('Räkna: '+b.dataset.k,interleave(out));return true}
+  if(a==='fklist'){const P=pool().filter(x=>x.kind==='f'&&x.kurs===b.dataset.k);const pr=[...P.filter(inFel),...P.filter(isDue),...shuf(P.filter(x=>!stOf(x))),...shuf(P)];const out=[];for(const x of pr)if(!out.includes(x)&&out.length<2)out.push(x);startRun('Förklara med egna ord',out);return true}
+  if(a==='provstart'){const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return true;const items=provItems(t);
+    openG(`<h3>🧪 Övningsprov: ${esc(t.titel)}</h3><p class="hint">${items.length} uppgifter · ca ${Math.round(items.reduce((s,x)=>s+MIN[x.kind],0))} min. Del 1 är flerval (som den digitala delen). Del 2 är räkna och förklara (som den analoga delen). Ta fram penna, papper och miniräknare.</p><p class="hint">Du får svaret direkt efter varje uppgift, så att du lär dig under tiden. Klockan visar bara hur lång tid det tar – ingen stress.</p>
+    <div class="acts"><button class="btn pri" data-a="provgo" data-id="${esc(t.id)}">Starta provet</button><button class="btn ghost" data-a="gclose">Inte nu</button></div>`);return true}
+  if(a==='provgo'){const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return true;
+    startRun('Övningsprov',provItems(t),{prov:true,onDone:async r=>{const rec={task:t.id,datum:iso(today()),ratt:r.ok,n:r.n,min:r.mins,omr:r.om};provres.push(rec);if(dbh){try{await dbh.collection('provresultat').doc(t.id+'-'+Date.now()).set(rec)}catch(e){}}}});return true}
+  if(a==='lek'){const e=events.find(x=>x.id===b.dataset.id);if(!e)return true;startRun('Efter lektionen',lekItems(e),{onDone:()=>{lsSet('lek-'+e.id,{klar:true});}});return true}
+  return false}
+function lrPluggTop(){let h=mixBtn();const F=pool().filter(inFel).length;
+  if(F)h+=`<button class="bigbtn" data-a="fel">🔁<span>Felbanken · ${F} st<small>Det du missat – klara varje sak två gånger i rad</small></span></button>`;
+  const pl=provList();if(pl.length)h+=`<h2 style="font-size:21px;margin-top:26px">🧪 Övningsprov</h2><div class="hub">${pl.map(t=>{const last=provres.filter(r=>r.task===t.id).sort((a,b)=>(b.datum||'').localeCompare(a.datum||''))[0];return `<div class="hubc"><h3>${esc(t.titel)}</h3><p>${esc(dueTxt(t))}${last?` · senast ${last.ratt} av ${last.n} rätt`:' · inte gjort än'}</p><button class="btn pri" data-a="provstart" data-id="${esc(t.id)}">Gör ett övningsprov</button></div>`}).join('')}</div>`;
+  h+=kartaHtml();
+  const ok=lkurser().filter(k=>(content.ovningar||[]).some(o=>o.kurs===k));
+  if(ok.length)h+=`<h2 style="font-size:21px;margin-top:26px">🧮 Räkna själv</h2><div class="hub">${ok.map(k=>{const n=(content.ovningar||[]).filter(o=>o.kurs===k).length;return `<div class="hubc"><h3>${esc(k)}</h3><p>${n} uppgiftstyper · nya siffror varje gång</p><button class="btn pri" data-a="ovlist" data-k="${esc(k)}">Räkna</button></div>`}).join('')}</div>`;
+  const fk=lkurser().filter(k=>(content.forklara||[]).some(o=>o.kurs===k));
+  if(fk.length)h+=`<h2 style="font-size:21px;margin-top:26px">💬 Förklara med egna ord</h2><div class="hub">${fk.map(k=>`<div class="hubc"><h3>${esc(k)}</h3><p>${(content.forklara||[]).filter(o=>o.kurs===k).length} frågor · ${sample?'Claude ger feedback':'jämför med modellsvar'}</p><button class="btn pri" data-a="fklist" data-k="${esc(k)}">Förklara 2 saker</button></div>`).join('')}</div>`;
+  return h}
+
 /* 7. LIA-tavlan */
 const LST=[['sokt','Sökt / kontaktat'],['svar','Fått svar'],['intervju','Intervju'],['klart','LIA-plats! 🎉']];
 function renderLia(){const by=k=>lia.filter(x=>x.status===k).sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));const nej=lia.filter(x=>x.status==='nej');
@@ -732,7 +941,7 @@ function openPanel(){$('#ov').classList.add('on');$('#pmsg').textContent='';$('#
 function closePanel(){$('#ov').classList.remove('on');$('#addBtn').focus()}
 $('#tabPaste').onclick=()=>setMode('paste');$('#tabHand').onclick=()=>setMode('hand');
 $('#close').onclick=closePanel;$('#ov').onclick=e=>{if(e.target.id==='ov')closePanel()};
-document.addEventListener('keydown',e=>{if(fcS&&$('#gov').classList.contains('on')){if(e.key===' '||e.key==='Enter'){if(document.activeElement&&document.activeElement.id==='fcard'){e.preventDefault();fcS.flip=!fcS.flip;drawCard();return}}if(fcS.flip&&e.key==='ArrowRight'){fcAns(true);return}if(fcS.flip&&e.key==='ArrowLeft'){fcAns(false);return}}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='lr-in'){e.preventDefault();const bb=document.querySelector('[data-a="lr-ans"]');if(bb)bb.click();return}if(fcS&&$('#gov').classList.contains('on')){if(e.key===' '||e.key==='Enter'){if(document.activeElement&&document.activeElement.id==='fcard'){e.preventDefault();fcS.flip=!fcS.flip;drawCard();return}}if(fcS.flip&&e.key==='ArrowRight'){fcAns(true);return}if(fcS.flip&&e.key==='ArrowLeft'){fcAns(false);return}}
   if(e.key!=='Escape')return;closeG();if(openId){openId=null;renderDetail()}if($('#ov').classList.contains('on'))closePanel();$('#qov').classList.remove('on');qs=null;$('#iov').classList.remove('on')});
 $('#addBtn').onclick=openPanel;
 $('#go').onclick=async()=>{
@@ -759,6 +968,8 @@ document.addEventListener('click',async e=>{
   const ch=e.target.closest('.chip[data-k]');if(ch){filt=ch.dataset.k;filtOpen=false;render();return}
   const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
   const a=b.dataset.a,t=tasks.find(x=>x.id===b.dataset.id);
+  if(a.startsWith('lr-')){if(await lrClick(a,b))return}
+  if(lrAction(a,b))return;
   if(a!=='del')delAsk=null;
   if(a==='gclose'){closeG();return}
   if(a==='exp'){showExport();return}
@@ -827,7 +1038,12 @@ if(window.SK_STANDALONE){setTimeout(async()=>{await doPull(false);if(!window.SKD
       ()=>{clearTimeout(to);$('#sum').textContent='Kunde inte ladda uppgifterna.'});
     const rows=s=>(s&&s.docs?s.docs:[]).map(d=>Object.assign({},typeof d.data==='function'?d.data():(d.data||{}),{id:d.id}));
     db.collection('kalender').onSnapshot(s=>{events=rows(s);if(view==='cal'||view==='idag')render()},()=>{});
-    db.collection('quiz').onSnapshot(s=>{quiz=rows(s);render()},()=>{});
+    db.collection('quiz').onSnapshot(s=>{dbQuiz=rows(s);mergeAll();render()},()=>{});
+    db.collection('larstat').onSnapshot(s=>{larstat={};for(const r of rows(s))larstat[r.id]=r;if(view==='plugg'||view==='idag')render()},()=>{});
+    db.collection('ovningar').onSnapshot(s=>{dbOv=rows(s);mergeAll()},()=>{});
+    db.collection('forklara').onSnapshot(s=>{dbFk=rows(s);mergeAll()},()=>{});
+    db.collection('formler').onSnapshot(s=>{dbFormler=rows(s);mergeAll()},()=>{});
+    db.collection('provresultat').onSnapshot(s=>{provres=rows(s);if(view==='plugg')render()},()=>{});
     db.collection('quizstat').onSnapshot(s=>{qstat={};for(const r of rows(s))qstat[r.id]=r;if(view==='plugg')render()},()=>{});
     db.collection('kanslor').onSnapshot(s=>{moods={};for(const r of rows(s))moods[r.id]=r;if(view==='idag')render()},()=>{});
     db.collection('kort').onSnapshot(s=>{dbCards=rows(s);mergeCards();if(view==='plugg')render()},()=>{});

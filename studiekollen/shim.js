@@ -1,7 +1,7 @@
 /* Studiekollen – fristående version. Lokal databas i telefonen + automatisk hämtning av krypterad data. */
 window.SK_STANDALONE=true;
 (function(){
-const K='skdb1',MANAGED=['uppgifter','kalender','kurser','quiz','kort'];
+const K='skdb1',MANAGED=['uppgifter','kalender','kurser','quiz','kort','ovningar','forklara','formler'];
 let D={};try{D=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){D={}}
 D._rh=D._rh||{};D._lm=D._lm||{};
 const subs={};
