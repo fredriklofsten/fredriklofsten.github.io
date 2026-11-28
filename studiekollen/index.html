@@ -130,6 +130,17 @@ label.f{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 .qz .qn{color:var(--mut);font-size:15px;margin:0 0 4px}
 .qz .qq{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:24px;line-height:1.2;margin:0 0 8px}
 .qzbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-bottom:14px}.qzbar i{display:block;height:100%;background:var(--ok)}
+.wplan{border:2px solid var(--ink);border-radius:18px;padding:12px 12px 6px;margin:16px 0 10px}
+.wp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;text-align:center}.wp-h h2{margin:0;font-size:21px}.wp-h small{color:var(--mut);font-size:14px}
+.wp-nav{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;font-weight:700;cursor:pointer}
+.wp-day{display:flex;gap:10px;border-top:1px solid var(--line);padding:10px 4px;cursor:pointer;border-radius:10px}
+.wp-day:hover{background:var(--soft)}.wp-day.td{background:color-mix(in srgb,var(--ink) 6%,var(--bg));box-shadow:inset 4px 0 0 var(--ink)}.wp-day.sel{outline:2px solid var(--ink);outline-offset:-2px}.wp-day.past{opacity:.55}
+.wp-d{width:42px;flex:none;text-align:center}.wp-d small{display:block;font-size:13px;color:var(--mut);font-weight:700}.wp-d span{font-family:Archivo,sans-serif;font-weight:800;font-size:24px}
+.wp-c{flex:1;min-width:0;overflow-wrap:anywhere}.wp-div{margin:12px 4px 4px;font-weight:800;font-size:15px;border-top:2px solid var(--ink);padding-top:8px}
+@media(max-width:899px){.wp-day.pempty{display:none}}.wp-l{display:flex;gap:6px;align-items:baseline;font-size:15px;line-height:1.35;margin:2px 0}.wp-l .dot{flex:none;transform:translateY(-1px)}.wp-l b{flex:none;font-variant-numeric:tabular-nums}.wp-l small{display:block;color:var(--mut);font-size:13px}
+.wp-s{margin:4px 0 0;padding-left:18px;font-size:15px;line-height:1.4}.wp-s li.ok{color:var(--mut);text-decoration:line-through}.wp-s li.more{list-style:none;margin-left:-18px;color:var(--mut)}
+.wp-f{margin:4px 0 0;font-size:13px;color:var(--mut);font-weight:700}.wp-f.ok{color:var(--ok)}.wp-tip{font-size:13px;color:var(--mut);margin:6px 4px 4px}
+@media(min-width:900px){.wplan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.wp-h,.wplan>.mv,.wp-tip,.wp-div{grid-column:1/-1}.wp-day{flex-direction:column;border:1px solid var(--line)}.wp-d{width:auto;text-align:left}}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0 6px}
 .wd{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:6px 2px 8px;cursor:pointer;min-height:96px;font-weight:700}
 .wd small{font-size:13px;color:var(--mut);font-weight:700}
@@ -488,7 +499,7 @@ function srow(x,pf){const {t,i,s,sd}=x,id=`${pf||'d'}-${t.id}-${i}`;
   return `<div class="srow${s.klar?' ok':''}"><input type="checkbox" id="${esc(id)}" data-a="check" data-id="${esc(t.id)}" data-i="${i}" ${s.klar?'checked':''}><label for="${esc(id)}">${sd&&+sd.d<+today()?dchip(sd):''}${esc(stext(s))}<small>${t.typ==='prov'?'<span class="tag prov">Prov</span>':''}<span class="crs"><span class="dot" style="--c:${hue(t.kurs)}"></span>${esc(t.titel.includes(t.kurs)?t.titel:t.titel+' · '+t.kurs)}</span>${s.min?`<span>ca ${s.min} min</span>`:''}</small></label>${s.klar?'':`<button class="mv" data-a="move" data-id="${esc(t.id)}" data-i="${i}" title="Flytta till imorgon">→ Imorgon</button>`}</div>`}
 function renderToday(){
   const t0=selDay||today(),isT=+t0===+today(),{td,late}=dayItems(t0),done=td.filter(x=>x.s.klar).length,tot=td.length,min=td.filter(x=>!x.s.klar).reduce((a,x)=>a+(x.s.min||0),0);
-  let h=weekStrip()+`<div class="hd"><h2>${isT?'':'📅 '}${WD[t0.getDay()][0].toUpperCase()+WD[t0.getDay()].slice(1)} ${t0.getDate()} ${MONL[t0.getMonth()]}</h2>${tot?`<span class="prog"><span class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></span>${done} av ${tot} klara${min?` · ca ${min} min kvar`:''}</span>`:''}</div>`;
+  let h=weekPlan()+`<div class="hd"><h2>${isT?'':'📅 '}${WD[t0.getDay()][0].toUpperCase()+WD[t0.getDay()].slice(1)} ${t0.getDate()} ${MONL[t0.getMonth()]}</h2>${tot?`<span class="prog"><span class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></span>${done} av ${tot} klara${min?` · ca ${min} min kvar`:''}</span>`:''}</div>`;
   if(!isT)h+=`<button class="mv" data-a="seltoday" style="margin:4px 0 10px">← Tillbaka till idag</button>`;
   const mood=moodNote();if(mood&&isT)h+=`<p class="calm" style="margin:10px 0">${mood}</p>`;
   if(isT)h+=`<button class="bigbtn" data-a="havetime">⏱️<span>Jag har en stund – välj åt mig<small>Säg hur lång tid du har, så väljer appen vad du ska göra</small></span></button>`+lekHtml()+mixBtn();
@@ -506,7 +517,7 @@ function renderToday(){
   for(const t of tasks){const d=pd(t.slut);if(!t.klar&&d&&d>=t0&&d<=end)soon.push({d,tid:t.tid,kurs:t.kurs,titel:t.titel,typ:t.typ==='prov'?'prov':'inlamning'})}
   soon.sort((a,b)=>a.d-b.d||(a.tid||'99').localeCompare(b.tid||'99'));
   const f=soon.filter(e=>filt==='Alla'||e.kurs===filt);
-  if(f.length)h+=`<h2 style="margin-top:30px;font-size:19px">Närmaste dagarna</h2><div class="soon">${f.map(e=>{const [c,l]=TAG[e.typ]||TAG.lektion,n=Math.round((e.d-t0)/864e5);return `<div class="ev ${c}"><span class="dchip${n===0?' td':''}">${n===0?'Idag':n===1?'Imorgon':DAY[e.d.getDay()]+' '+e.d.getDate()+'/'+(e.d.getMonth()+1)}</span>${e.tid?`<span class="tm">${esc(e.tid)}</span>`:''}${e.typ!=='lektion'?`<span class="tag ${c}">${l}</span>`:''}<span class="ttl">${esc(e.titel)}</span><span class="crs"><span class="dot" style="--c:${hue(e.kurs)}"></span>${esc(e.kurs)}</span></div>`}).join('')}</div>`;
+  if(false&&f.length)h+=`<h2 style="margin-top:30px;font-size:19px">Närmaste dagarna</h2><div class="soon">${f.map(e=>{const [c,l]=TAG[e.typ]||TAG.lektion,n=Math.round((e.d-t0)/864e5);return `<div class="ev ${c}"><span class="dchip${n===0?' td':''}">${n===0?'Idag':n===1?'Imorgon':DAY[e.d.getDay()]+' '+e.d.getDate()+'/'+(e.d.getMonth()+1)}</span>${e.tid?`<span class="tm">${esc(e.tid)}</span>`:''}${e.typ!=='lektion'?`<span class="tag ${c}">${l}</span>`:''}<span class="ttl">${esc(e.titel)}</span><span class="crs"><span class="dot" style="--c:${hue(e.kurs)}"></span>${esc(e.kurs)}</span></div>`}).join('')}</div>`;
   $('#list').innerHTML=h;
 }
 let vidKey='';
@@ -571,6 +582,21 @@ function weekStrip(){const t0=today(),sel=+(selDay||t0);let h='<div class="week"
   for(let n=0;n<7;n++){const d=addDays(t0,n),L=dayLoad(d),pct=Math.min(100,Math.round(L.m/120*100)),cls=L.m>120?'xh':L.m>75?'hv':'';
     h+=`<button class="wd${+d===sel?' sel':''}${n===0?' td':''}" data-a="selday" data-d="${iso(d)}" aria-label="${WD[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}: ${L.m} minuter planerat"><small>${n===0?'idag':DAY[d.getDay()]}</small><span class="wn">${d.getDate()}</span><span class="wb"><i class="${cls}" style="height:${pct}%"></i></span><span class="wm">${L.m?Math.round(L.m/5)*5+'′':'–'}</span>${L.prov?'<span class="pv" title="Prov"></span>':''}</button>`}
   return h+'</div>'}
+/* veckoplanerare */
+let wkOff=0;
+function weekPlan(){const t0=today(),mon=addDays(t0,-((t0.getDay()+6)%7)+7*wkOff),helg=wkOff===0&&(t0.getDay()===6||t0.getDay()===0),nd=helg?14:7,sun=addDays(mon,nd-1),sel=+(selDay||t0);
+  const fd=d=>d.getDate()+' '+MONL[d.getMonth()].slice(0,3);let tot=0,tmin=0;
+  let rows='';for(let n=0;n<nd;n++){const d=addDays(mon,n),k=+d,isT=k===+t0,past=k<+t0;if(n===7)rows+=`<p class="wp-div">Nästa vecka · v. ${isoWeek(d)}</p>`;
+    const les=events.filter(e=>{const x=pd(e.datum);return x&&+x===k&&(filt==='Alla'||e.kurs===filt)}).sort((a,b)=>(a.tid||'99').localeCompare(b.tid||'99'));
+    const due=tasks.filter(t=>!t.klar&&t.slut&&pd(t.slut)&&+pd(t.slut)===k&&(filt==='Alla'||t.kurs===filt)&&!les.some(e=>e.kurs===t.kurs&&String(e.titel||'').toLowerCase().includes(String(t.titel||'').toLowerCase().slice(0,12))));
+    const st=dayItems(d).td,open=st.filter(x=>!x.s.klar),min=open.reduce((a,x)=>a+(x.s.min||0),0);tot+=open.length;tmin+=min;
+    const sal=e=>{const m=/sal\s*\d+/i.exec(e.not||'');return m?m[0]:''};
+    const body=[...les.map(e=>{const [c,l]=TAG[e.typ]||TAG.lektion;return `<div class="wp-l"><span class="dot" style="--c:${hue(e.kurs)}"></span>${e.tid?`<b>${esc(e.tid.replace(':','.'))}</b>`:''}<span>${e.typ&&e.typ!=='lektion'?`<span class="tag ${c}">${l}</span> `:''}${esc(e.titel)}<small>${esc(e.kurs)}${sal(e)?' · '+esc(sal(e)):''}</small></span></div>`}),
+      ...due.map(t=>`<div class="wp-l"><span class="dot" style="--c:${hue(t.kurs)}"></span>${t.tid?`<b>${esc(t.tid.replace(':','.'))}</b>`:''}<span><span class="tag ${t.typ==='prov'?'prov':'inl'}">${t.typ==='prov'?'Prov':/nlämning/i.test(t.titel||'')?'Inlämning':'Sista dag'}</span> ${esc(t.titel)}<small>${esc(t.kurs)}</small></span></div>`)].join('');
+    const steps=st.length?`<ul class="wp-s">${st.slice(0,4).map(x=>`<li class="${x.s.klar?'ok':''}">${x.s.klar?'✓ ':''}${esc(stext(x.s))}</li>`).join('')}${st.length>4?`<li class="more">+${st.length-4} till</li>`:''}</ul>`:'';
+    const foot=open.length?`<p class="wp-f">${open.length} steg att göra · ca ${min} min</p>`:st.length?`<p class="wp-f ok">Allt klart ✓</p>`:(!les.length&&!due.length?`<p class="wp-f">Ledigt 🙂</p>`:'');
+    rows+=`<div class="wp-day${isT?' td':''}${k===sel?' sel':''}${past?' past':''}${past&&!open.length?' pempty':''}" data-a="selday" data-d="${iso(d)}" role="button" tabindex="0" aria-label="${WD[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}"><div class="wp-d"><small>${isT?'idag':DAY[d.getDay()]}</small><span>${d.getDate()}</span></div><div class="wp-c">${body}${steps}${foot}</div></div>`}
+  return `<section class="wplan" aria-label="Veckoplanerare"><div class="wp-h"><button class="wp-nav" data-a="wk" data-n="-1" aria-label="Förra veckan">‹</button><div><h2>${helg?`Vecka ${isoWeek(mon)}–${isoWeek(sun)}`:`Vecka ${isoWeek(mon)}`}</h2><small>${fd(mon)} – ${fd(sun)} · ${tot} steg kvar · ca ${Math.round(tmin/60*10)/10} h</small></div><button class="wp-nav" data-a="wk" data-n="1" aria-label="Nästa vecka">›</button></div>${wkOff?`<button class="mv" data-a="wk" data-n="0" style="margin:0 0 8px">← Tillbaka till den här veckan</button>`:''}${rows}<p class="wp-tip">Tryck på en dag för att se alla steg för den dagen.</p></section>`}
 /* 1. jag har en stund */
 function pickForTime(min){const {td,late}=dayItems(),pool=[];const add=(t,i,s)=>{if(!s.klar&&!pool.some(p=>p.t.id===t.id&&p.i===i))pool.push({t,i,s,sd:sday(s.t)})};
   td.forEach(x=>add(x.t,x.i,x.s));late.forEach(x=>add(x.t,x.i,x.s));const fut=[],t0=today();for(const t of openTasks()){const i=t.steg.findIndex(s=>!s.klar);if(i<0)continue;const sd=sday(t.steg[i].t);if(sd&&sd.d>t0)fut.push([t,i]);else add(t,i,t.steg[i])}fut.sort((a,b)=>sday(a[0].steg[a[1]].t).d-sday(b[0].steg[b[1]].t).d).forEach(([t,i])=>add(t,i,t.steg[i]))
@@ -982,8 +1008,9 @@ document.addEventListener('click',async e=>{
   if(a==='havetime'){showTimePick();return}
   if(a==='tm'){showTimeResult(+b.dataset.m);return}
   if(a==='tmgo'){closeG();startFocus(+b.dataset.m);return}
-  if(a==='selday'){const d=pd(b.dataset.d);selDay=+d===+today()?null:d;renderToday();return}
+  if(a==='selday'){const d=pd(b.dataset.d);selDay=+d===+today()?null:d;renderToday();const hd=document.querySelector('#list .hd');if(hd)hd.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(a==='seltoday'){selDay=null;renderToday();return}
+  if(a==='wk'){const n=+b.dataset.n;wkOff=n===0?0:wkOff+n;renderToday();return}
   if(a==='mood'){saveMood(b.dataset.v);return}
   if(a==='cards'){startCards(b.dataset.g);return}
   if(a==='flip'){if(fcS){fcS.flip=!fcS.flip;drawCard()}return}
