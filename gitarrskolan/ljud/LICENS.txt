@@ -1,0 +1,2 @@
+Gitarrljud: tonejs-instruments (Makefully Studios / nbrosowsky), MIT-licens.
+https://github.com/Makefully-Studios/tonejs-instruments
