@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1310">
+<title>Gitarrskolan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: varm, peppande gitarrlärare – kort, tydligt, lite busig
+   IDEA: en akustisk gitarr i sunburst-lack; varje vy är en del av instrumentet
+   PICTURE: greppbrädor, stämnål, fallande slagpilar och ackordrader – det du arbetar med är bilden
+   COLOUR and TYPE: sunburst-orange #e8892b, mörk lönn #1b1310, signalblå #2f6bff, grönt bara för "rätt"; Familjen Grotesk
+   LAYOUT: app-skal – flikrad nederst på mobil, överst på dator; en vy i taget, verktyget först */
+:root{color-scheme:light dark;--bg:light-dark(#fbf5ee,#120c09);--card:light-dark(#ffffff,#1f1612);--card2:light-dark(#f4e9dd,#2a1e18);--ink:light-dark(#1b1310,#f7ede4);--mut:light-dark(#6d5a4d,#b39f8e);--or:#e8892b;--or2:light-dark(#b9571a,#f3a654);--bl:light-dark(#2f6bff,#7aa0ff);--ok:light-dark(#1f9d55,#4fd38a);--bad:light-dark(#d23b2a,#ff7a66);--line:light-dark(#eadbcb,#3a2b22);--wood:#2b1a12;--sh:0 1px 2px rgba(40,20,10,.08),0 8px 24px rgba(40,20,10,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(28px,5vw,40px)}h3{font-size:19px}
+p{margin:.4em 0}.mut{color:var(--mut)}.small{font-size:13px}
+button,select{font:inherit;font-size:16px;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+button.pri{background:var(--bl);border-color:var(--bl);color:#fff}button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+input[type=range]{width:100%;accent-color:var(--or);height:44px}input[type=checkbox]{width:22px;height:22px;accent-color:var(--or);flex:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--sh)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grow{flex:1}
+.wood{background:radial-gradient(140% 120% at 30% 0,#4a2d1d,#2b1a12 60%,#1a0f0a);color:#f7ede4;border-radius:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-hem" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-kurs" viewBox="0 0 24 24"><path d="M4 19c4-1 4-6 8-7s4-6 8-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="19" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2" fill="currentColor"/></symbol>
+ <symbol id="i-latar" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-ova" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+ <symbol id="i-ackord" viewBox="0 0 24 24"><path d="M5 3v18M10 3v18M14 3v18M19 3v18M5 8h14M5 13h14" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.5" r="2" fill="currentColor"/><circle cx="14" cy="15.5" r="2" fill="currentColor"/></symbol>
+ <symbol id="i-stam" viewBox="0 0 24 24"><path d="M3 17a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m12 17 4-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-pick" viewBox="0 0 40 46"><path d="M20 44C11 36 2 22 2 12 2 5 10 2 20 2s18 3 18 10c0 10-9 24-18 32z"/></symbol>
+</svg>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand svg{width:30px;height:34px;fill:var(--or)}
+.tabs{display:flex;gap:2px}
+.tabs a{display:flex;align-items:center;gap:8px;padding:0 14px;height:44px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:600}
+.tabs a svg{width:22px;height:22px}
+.tabs a[aria-current]{color:var(--ink);background:var(--card2)}
+.lvlChip{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;background:var(--card2);padding:6px 12px;border-radius:99px;white-space:nowrap}
+@media(max-width:820px){
+ .nav{backdrop-filter:none;background:var(--bg)}
+ .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+ .tabs a{flex-direction:column;gap:2px;height:54px;padding:6px 4px;font-size:12px;flex:1;justify-content:center}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+main>section{display:none;padding:24px 0 48px;animation:in .25s ease}main>section.show{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast div{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;box-shadow:var(--sh);animation:pop 2.6s ease forwards;white-space:nowrap}
+@keyframes pop{0%{opacity:0;transform:translateY(-8px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:49;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+</style>
+<header class="nav"><div class="wrap">
+ <a class="brand" href="#hem"><svg viewBox="0 0 40 46"><use href="#i-pick"/></svg>Gitarrskolan</a>
+ <span class="lvlChip" id="navLvl">Nivå 1</span>
+ <nav class="tabs" id="tabs">
+  <a href="#hem"><svg><use href="#i-hem"/></svg>Hem</a>
+  <a href="#kurs"><svg><use href="#i-kurs"/></svg>Kurs</a>
+  <a href="#latar"><svg><use href="#i-latar"/></svg>Låtar</a>
+  <a href="#ova"><svg><use href="#i-ova"/></svg>Öva</a>
+  <a href="#ackord"><svg><use href="#i-ackord"/></svg>Ackord</a>
+  <a href="#stam"><svg><use href="#i-stam"/></svg>Stäm</a>
+ </nav>
+</div></header>
+<div class="toast" id="toast" aria-live="polite"></div><div class="conf" id="conf"></div>
+
+<main class="wrap">
+<!-- ============ HEM ============ -->
+<style>
+.hero{background:radial-gradient(120% 150% at 90% 110%,#f7b860 0,#e8892b 32%,#a3401a 62%,#3a160b 88%,#1d0b06 100%);color:#fff6ec;border-radius:26px;padding:clamp(20px,4vw,36px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;border:26px solid rgba(255,255,255,.08)}
+.hero h1{font-size:clamp(32px,6vw,52px)}
+.hero p{color:#ffe3c6;font-size:17px}
+.ring{position:relative;width:min(190px,100%);aspect-ratio:1;margin-left:auto;z-index:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font-size:52px;line-height:1}.ring span{font-size:13px;color:#ffe3c6}
+.hstats{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px}
+.hstats b{display:block;font-size:28px;line-height:1}.hstats span{font-size:13px;color:#ffe0c2}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:760px){.hero,.hgrid{grid-template-columns:1fr}.ring{margin:0 auto;width:160px}}
+.mis{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.mis:last-child{border:0}
+.mis .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-weight:700}
+.mis.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.mis a{color:var(--bl);font-weight:600;white-space:nowrap}
+.pb{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;background:var(--or);border-radius:4px;transition:width .4s}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:120px;margin-top:12px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mut)}
+.week i{width:100%;max-width:34px;background:var(--or);border-radius:8px 8px 3px 3px;min-height:4px}
+.week .td i{background:var(--bl)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.bd{text-align:center;font-size:13px;line-height:1.25;color:var(--mut)}
+.bd svg{width:44px;height:50px;display:block;margin:0 auto 6px;fill:var(--line)}
+.bd.got{color:var(--ink)}.bd.got svg{fill:var(--or);filter:drop-shadow(0 3px 6px rgba(232,137,43,.4))}
+.set{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+</style>
+<section id="hem">
+ <div class="hero">
+  <div style="z-index:1">
+   <h1 id="greet">Hej gitarrist!</h1>
+   <p id="heroTxt">Tio minuter om dagen slår två timmar på söndagen.</p>
+   <div class="hstats">
+    <div><b id="hStreak">0</b><span>dagar i rad</span></div>
+    <div><b id="hMin">0</b><span>min idag</span></div>
+    <div><b id="hTot">0</b><span>min totalt</span></div>
+   </div>
+   <div class="row" style="margin-top:18px"><button class="pri" id="contBtn" style="background:#fff;color:#1b1310;border-color:#fff">Fortsätt kursen</button></div>
+  </div>
+  <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5" style="transition:stroke-dashoffset .6s"/></svg><div><span>Nivå</span><b id="hLvl">1</b><span id="hXp">0 / 50 XP</span></div></div>
+ </div>
+ <div class="hgrid">
+  <div class="card"><div class="row"><h3 class="grow">Dagens uppdrag</h3><span class="small mut">+30 XP per uppdrag</span></div><div id="missions"></div></div>
+  <div class="card"><h3>Senaste veckan</h3><p class="small mut">Minuter med gitarren i handen. Tiden räknas automatiskt när du använder appen.</p><div class="week" id="week"></div></div>
+ </div>
+ <div class="card" style="margin-top:18px"><div class="row"><h3 class="grow">Märken</h3><span class="small mut" id="bdCount"></span></div><div class="badges" id="badges"></div></div>
+ <div class="card" style="margin-top:18px"><h3>Inställningar</h3>
+  <label class="set"><input type="checkbox" id="optLeft"><span class="grow">Vänsterhänt – spegelvänd greppbilder och strängar</span></label>
+  <label class="set"><span style="width:110px">Volym</span><input type="range" id="optVol" min="0" max="100" value="80" class="grow"></label>
+  <div class="set"><span class="grow small mut" id="installTxt">Lägg appen på hemskärmen: i webbläsarens meny, välj "Lägg till på startskärmen".</span></div>
+  <div class="set"><span class="grow">Börja om från noll</span><button id="resetBtn">Återställ</button></div>
+  <div id="resetAsk" hidden class="row" style="padding-top:10px"><span class="grow">Allt sparat försvinner. Säker?</span><button id="resetYes" style="border-color:var(--bad);color:var(--bad)">Ja, radera</button><button id="resetNo">Avbryt</button></div>
+ </div>
+</section>
+
+<!-- ============ KURS ============ -->
+<style>
+.path{position:relative;margin-top:18px}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:12px 0;box-shadow:var(--sh);overflow:hidden}
+.lesson summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:14px;align-items:center;min-height:72px}
+.lesson summary::-webkit-details-marker{display:none}
+.num{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;background:var(--card2);color:var(--mut)}
+.lesson.done .num{background:var(--or);color:#fff}.lesson.now .num{background:var(--bl);color:#fff}
+.lesson .why{font-size:14px;color:var(--mut)}
+.steps{padding:0 18px 18px 78px;margin:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.steps label{flex:1;cursor:pointer}
+.steps a,.lk{color:var(--bl);font-weight:600;white-space:nowrap;text-decoration:none;padding:2px 0}
+@media(max-width:600px){.steps{padding-left:18px}}
+</style>
+<section id="kurs">
+ <h2>Kursen</h2>
+ <p class="mut">Tio steg från noll till dina första låtar. Bocka av varje moment – varje bock ger 10 XP. Ta ett steg i taget, det är helt okej att stanna några dagar på ett steg.</p>
+ <div class="path" id="lessons"></div>
+</section>
+
+<!-- ============ LÅTAR ============ -->
+<style>
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+.song{text-align:left;padding:18px;min-height:auto;border-radius:20px;background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
+.song h3{font-size:21px}.song .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;background:var(--card2);padding:2px 10px;border-radius:99px;font-weight:600}
+.stars{color:var(--or);letter-spacing:2px}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;margin-top:16px;align-items:start}
+@media(max-width:860px){.player{grid-template-columns:1fr}}
+.spnow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:14px;align-items:center}
+.spnow .nm{font-size:clamp(44px,10vw,72px);font-weight:700;line-height:1;text-align:center}
+.spnow .nx{text-align:center;color:#cdb9a6}.spnow .nx b{font-size:28px;color:#f7ede4}
+.spnow svg{width:100%;max-width:170px;margin:0 auto;display:block}
+.beat{display:flex;gap:8px;justify-content:center;padding:8px 0 14px}.beat i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.2)}.beat i.on{background:var(--or)}
+.sheet{margin-top:14px;padding:18px}
+.ln{margin:0 0 18px}.chs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.chip{font-weight:700;color:var(--or2);padding:2px 10px;border-radius:10px;border:2px solid transparent;font-size:17px}
+.chip.cur{background:var(--or);color:#fff}.chip.past{opacity:.45}
+.ly{font-size:clamp(18px,3.4vw,22px)}
+.ctl label{display:flex;gap:10px;align-items:center;min-height:40px}
+</style>
+<section id="latar">
+ <div id="songList">
+  <h2>Låtar</h2>
+  <p class="mut">Spela med ett riktigt komp – trummor, bas och gitarr. Börja på låg hastighet och höj när det sitter.</p>
+  <div class="songs" id="songs"></div>
+  <p class="small mut" style="margin-top:14px">Traditionella visor och psalmer som är fria att använda, plus en egen övningslåt. Ackorden är förenklade för nybörjare.</p>
+ </div>
+ <div id="songPlay" hidden>
+  <div class="row"><button id="backSongs">← Alla låtar</button><h2 id="spTitle" class="grow" style="font-size:clamp(24px,4vw,32px)"></h2></div>
+  <div class="player">
+   <div>
+    <div class="wood">
+     <div class="spnow"><div><div class="nm" id="spNow">–</div><div id="spDia"></div></div><div class="nx">Nästa<br><b id="spNext">–</b><div id="spNextDia" style="opacity:.6;margin-top:6px"></div></div></div>
+     <div class="beat" id="spBeat"></div>
+    </div>
+    <div class="card sheet" id="sheet"></div>
+   </div>
+   <div class="card ctl">
+    <button class="pri" id="spPlay" style="width:100%;min-height:56px;font-size:19px">Spela</button>
+    <p class="small mut" id="spInfo" style="margin:10px 0"></p>
+    <label class="small" for="spTempo">Tempo <b id="spTempoV" style="margin-left:auto">100%</b></label>
+    <input type="range" id="spTempo" min="50" max="120" step="5" value="70">
+    <label class="small" for="spPat" style="margin-top:6px">Slagmönster</label>
+    <select id="spPat" style="width:100%"></select>
+    <h3 style="margin:16px 0 4px;font-size:16px">Bandet</h3>
+    <label><input type="checkbox" id="bDr" checked> Trummor</label>
+    <label><input type="checkbox" id="bBa" checked> Bas</label>
+    <label><input type="checkbox" id="bGt" checked> Gitarr (stäng av när du spelar själv)</label>
+    <label><input type="checkbox" id="bLoop"> Upprepa låten</label>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ÖVA ============ -->
+<style>
+.sub{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.sub button{flex:none}
+.ov{display:none}.ov.show{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:780px){.two{grid-template-columns:1fr}}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:16px}
+.pair>div{text-align:center;border-radius:16px;padding:6px;transition:background .15s}
+.pair>div.cur{background:rgba(232,137,43,.28)}.pair b{font-size:30px}
+.cnt{font-size:clamp(56px,12vw,92px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.hit{width:100%;min-height:100px;font-size:26px;margin-top:14px;border-radius:20px}
+.best{list-style:none;padding:0;margin:8px 0 0}.best li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.slots{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:6px;padding:18px 12px}
+.slot{text-align:center;border-radius:12px;padding:10px 0}
+.slot .ar{font-size:clamp(26px,6vw,42px);font-weight:700;height:1.2em}.slot .cn{font-size:13px;color:#cdb9a6}
+.slot.now{background:var(--or);color:#fff}.slot.now .cn{color:#fff}
+.bpm{font-size:clamp(56px,12vw,86px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:10px}.dots i{width:18px;height:18px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--or)}
+.game{position:relative;height:min(62vh,520px);overflow:hidden}
+.game canvas{position:absolute;inset:0;width:100%;height:100%}
+.gbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.gbtn button{min-height:90px;font-size:34px;border-radius:20px}
+.judge{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:30px;font-weight:700;color:#fff;pointer-events:none;text-shadow:0 2px 8px #000}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opts button{min-height:72px;font-size:24px}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.quizPic{display:grid;place-items:center;padding:28px;gap:14px;text-align:center}
+.play{width:120px;height:120px;border-radius:50%;background:var(--or);border:0;color:#fff;display:grid;place-items:center;box-shadow:0 8px 30px rgba(232,137,43,.5)}
+.play svg{width:46px;height:46px}
+.tab{padding:16px 10px;overflow-x:auto}
+.tab svg{display:block;max-width:none}
+</style>
+<section id="ova">
+ <h2>Öva</h2>
+ <div class="sub" id="ovSub" role="tablist">
+  <button data-o="byten">Ackordbyten</button><button data-o="rytm">Rytm &amp; metronom</button><button data-o="spel">Rytmspel</button><button data-o="ora">Gehör</button><button data-o="fing">Fingrar</button>
+ </div>
+
+ <div class="ov" id="o-byten">
+  <p class="mut">Det svåraste i början är att byta snabbt. Byt fram och tillbaka i en minut och tryck <b>Bytt!</b> för varje byte (eller mellanslag på datorn).</p>
+  <div class="two">
+   <div><div class="wood pair" id="pair"></div><button class="hit pri" id="hitBtn" disabled>Bytt!</button></div>
+   <div class="card">
+    <label class="small mut" for="pairSel">Ackordpar</label>
+    <select id="pairSel" style="width:100%;margin:4px 0 14px"></select>
+    <div class="row" style="justify-content:space-between">
+     <div><div class="cnt" id="swCnt">0</div><span class="mut small">byten</span></div>
+     <div style="text-align:right"><div class="cnt" id="swTime" style="font-size:46px">60</div><span class="mut small">sekunder kvar</span></div>
+    </div>
+    <button class="pri" id="swStart" style="width:100%;margin-top:14px">Starta en minut</button>
+    <p class="small mut" id="swMsg" style="margin-top:10px">Mål: 30 byten per minut. Proffs ligger runt 60.</p>
+    <h3 style="margin-top:14px">Dina rekord</h3><ul class="best" id="best"></ul>
+   </div>
+  </div>
+ </div>
+
+ <div class="ov" id="o-rytm">
+  <p class="mut">Pil ner = slå nedåt, pil upp = slå uppåt. Handen pendlar hela tiden ner-upp, även när den missar strängarna med flit.</p>
+  <div class="two">
+   <div><div class="wood slots" id="slots"></div><div class="row" id="pats" style="margin-top:12px"></div><p class="mut small" id="patDesc"></p></div>
+   <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="bpm" id="bpmV">70</div><span class="mut small">slag per minut</span></div><div class="dots" id="dots"></div></div>
+    <input type="range" id="bpm" min="40" max="180" value="70" aria-label="Tempo">
+    <div class="row"><button class="pri" id="metBtn">Starta</button><button id="tapBtn">Tappa</button><button id="m5" aria-label="Sänk 5">−5</button><button id="p5" aria-label="Höj 5">+5</button></div>
+    <label class="row small" style="margin-top:12px"><input type="checkbox" id="ladder"> Tempotrappan – höj 5 slag var fjärde takt</label>
+    <label class="row small" style="margin-top:6px"><input type="checkbox" id="playCh" checked> Spela ackordet med</label>
+    <select id="rytmCh" aria-label="Ackord" style="margin-top:8px;width:100%"></select>
+   </div>
+  </div>
+ </div>
+
+ <div class="ov" id="o-spel">
+  <p class="mut">Pilarna faller mot linjen. Tryck <b>↓</b> eller <b>↑</b> precis när de når den. På datorn: piltangenterna.</p>
+  <div class="two">
+   <div><div class="wood game" id="game"><canvas id="gc"></canvas><div class="judge" id="judge"></div></div>
+    <div class="gbtn"><button id="gDown" aria-label="Nedslag">↓</button><button id="gUp" aria-label="Uppslag">↑</button></div></div>
+   <div class="card">
+    <label class="small mut" for="gPat">Mönster</label><select id="gPat" style="width:100%;margin:4px 0 10px"></select>
+    <label class="small mut" for="gBpm">Tempo</label><select id="gBpm" style="width:100%;margin:4px 0 14px"><option value="60">Lugnt – 60</option><option value="80" selected>Lagom – 80</option><option value="100">Snabbt – 100</option><option value="120">Rockstjärna – 120</option></select>
+    <button class="pri" id="gStart" style="width:100%">Starta spelet</button>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><div><div class="cnt" id="gScore" style="font-size:48px">0%</div><span class="small mut">träffsäkerhet</span></div><div style="text-align:right"><div class="cnt" id="gCombo" style="font-size:48px">0</div><span class="small mut">i rad</span></div></div>
+    <p class="small mut" id="gMsg">Bästa: –</p>
+   </div>
+  </div>
+ </div>
+
+ <div class="ov" id="o-ora">
+  <p class="mut">Ett tränat öra gör att du hör när något låter fel – och snart kan plocka låtar själv.</p>
+  <div class="two">
+   <div class="wood quizPic">
+    <button class="play" id="qPlay" aria-label="Spela ackordet"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button>
+    <div id="qTxt" style="font-size:20px;font-weight:600">Tryck för att höra ackordet</div>
+   </div>
+   <div class="card">
+    <div class="row"><button data-q="dm" class="on">Dur eller moll?</button><button data-q="ack">Vilket ackord?</button></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="row" style="margin-top:14px;justify-content:space-between"><span><b id="qRight">0</b> rätt av <b id="qTot">0</b></span><span>Svit: <b id="qStreak">0</b></span></div>
+    <p class="small mut" id="qHint">Dur låter glatt och ljust. Moll låter vemodigt.</p>
+    <button id="qNext" style="width:100%;margin-top:8px">Nästa fråga</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="ov" id="o-fing">
+  <p class="mut">Fingerövningar bygger styrka, ger hårda fingertoppar och gör vänsterhanden självgående. Siffran på linjen = vilket band du trycker.</p>
+  <div class="row" id="fx" style="margin:12px 0"></div>
+  <div class="wood tab" id="tab"></div>
+  <div class="row" style="margin-top:12px">
+   <button class="pri" id="fPlay">Starta</button>
+   <label class="row small grow" style="max-width:340px">Tempo <input type="range" id="fBpm" min="40" max="140" value="60" class="grow"><b id="fBpmV">60</b></label>
+  </div>
+  <p class="small mut" id="fDesc"></p>
+ </div>
+</section>
+
+<!-- ============ ACKORD ============ -->
+<style>
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center}
+.big .pic{padding:18px}.big .pic svg{max-width:330px;margin:0 auto;display:block}
+.big h3{font-size:clamp(48px,9vw,76px)}
+@media(max-width:720px){.big{grid-template-columns:1fr}.big .pic svg{max-width:240px}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
+.chordGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.ch{border-radius:18px;padding:10px 8px;text-align:center;min-height:auto;box-shadow:var(--sh)}
+.ch[aria-pressed=true]{border-color:var(--or)}
+.ch svg{width:100%;height:auto;display:block}
+.chroma{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:90px;margin-top:12px}
+.chroma div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;font-size:11px;color:var(--mut)}
+.chroma i{width:100%;background:var(--line);border-radius:4px 4px 2px 2px;min-height:3px;transition:height .2s}
+.chroma .want i{background:var(--or)}
+.verdict{font-size:22px;font-weight:700;margin-top:10px}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px}
+</style>
+<section id="ackord">
+ <div class="big">
+  <div class="wood pic" id="bigPic"></div>
+  <div>
+   <h3 id="bigName">Em</h3>
+   <p id="bigDesc" style="font-size:17px"></p>
+   <div class="row" style="margin-top:12px"><button class="pri" id="strumBtn">Lyssna</button><button id="slowBtn">Sträng för sträng</button><button id="chkBtn">Kolla mitt ackord</button></div>
+   <div id="chk" hidden class="card" style="margin-top:14px">
+    <div class="row"><b class="grow">Ackordkollen</b><button id="chkStop">Stäng</button></div>
+    <p class="small mut" id="chkTxt">Slå ackordet en gång och låt det klinga.</p>
+    <div class="chroma" id="chroma"></div>
+    <div class="verdict" id="verdict"></div>
+   </div>
+   <p class="small mut" style="margin-top:12px">Siffror = fingrar: 1 pekfinger, 2 långfinger, 3 ringfinger, 4 lillfinger. O = öppen sträng, X = spela inte.</p>
+  </div>
+ </div>
+ <div class="filters" id="filters"><button data-f="0" class="on">Alla</button><button data-f="1">Lätta</button><button data-f="2">Mellan</button><button data-f="3">Utmaning</button></div>
+ <div class="chordGrid" id="chordGrid"></div>
+ <div class="card faq" style="margin-top:22px"><h3>Vanliga problem</h3><div id="faq"></div></div>
+</section>
+
+<!-- ============ STÄM ============ -->
+<style>
+.tuner{padding:22px 18px;text-align:center}
+.gauge{position:relative;max-width:420px;margin:0 auto}
+.gauge svg{width:100%;height:auto;display:block}
+#needle{transform-origin:200px 210px;transition:transform .12s linear}
+.tnote{font-size:clamp(64px,14vw,96px);font-weight:700;line-height:1;margin-top:-10px;min-height:1em}
+.tcent{font-size:18px;color:#cdb9a6;min-height:28px}
+.tstr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:18px}
+.tstr button{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);color:#f7ede4;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px}
+.tstr button b{font-size:22px}.tstr button small{font-size:12px;color:#cdb9a6}
+.tstr button.ok{border-color:var(--ok);background:rgba(79,211,138,.18)}
+.tstr button.cur{border-color:var(--or)}
+</style>
+<section id="stam">
+ <div class="two" style="margin-top:0">
+  <div class="wood tuner">
+   <div class="gauge"><svg viewBox="0 0 400 230" aria-hidden="true">
+    <path d="M40 210a160 160 0 0 1 320 0" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M186 52a160 160 0 0 1 28 0" fill="none" stroke="#4fd38a" stroke-width="22"/>
+    <g id="ticks"></g>
+    <g id="needle"><line x1="200" y1="210" x2="200" y2="62" stroke="#e8892b" stroke-width="5" stroke-linecap="round"/><circle cx="200" cy="210" r="12" fill="#e8892b"/></g>
+   </svg></div>
+   <div class="tnote" id="tNote"></div>
+   <div class="tcent" id="tCent">Starta mikrofonen och knäpp en sträng</div>
+   <div class="tstr" id="tStr"></div>
+  </div>
+  <div class="card">
+   <h3>Stämmaren</h3>
+   <p class="mut">Appen hör vilken sträng du spelar. Står nålen till vänster är strängen för låg – skruva upp. Till höger: skruva ner. Grönt = rätt.</p>
+   <button class="pri" id="micBtn" style="width:100%;margin-top:8px">Starta mikrofonen</button>
+   <p class="small" id="micMsg" style="color:var(--bad)"></p>
+   <p class="small mut" style="margin-top:12px">Ingen mikrofon? Tryck på en sträng nedanför nålen så spelas rätt ton, och stäm på gehör tills tonerna låter lika – svävningen ("wah-wah") försvinner när det stämmer.</p>
+   <label class="row small" style="margin-top:8px"><input type="checkbox" id="tLoop"> Upprepa referenstonen</label>
+   <h3 style="margin-top:16px;font-size:16px">Strängarnas namn</h3>
+   <p class="small">Från tjockast till tunnast: <b>E A D G B E</b>. Minnesramsa: <b>E</b>n <b>A</b>pa <b>D</b>ansar <b>G</b>ärna <b>B</b>ugg <b>E</b>fter maten.</p>
+  </div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ================= DATA ================= */
+const STR=['E','A','D','G','B','E'],HZ=[82.41,110,146.83,196,246.94,329.63],MIDI=[40,45,50,55,59,64];
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const CH={
+ Em:{f:[0,2,2,0,0,0],g:[0,2,3,0,0,0],l:1,d:'E-moll. Världens lättaste ackord – två fingrar, alla sex strängar. Låter vemodigt.'},
+ E:{f:[0,2,2,1,0,0],g:[0,2,3,1,0,0],l:1,d:'E-dur. Som Em plus pekfingret på G-strängen. Stort och fullt.'},
+ Am:{f:[-1,0,2,2,1,0],g:[0,0,2,3,1,0],l:1,d:'A-moll. Samma form som E-dur, en sträng längre ner. Hoppa över tjocka E-strängen.'},
+ A:{f:[-1,0,2,2,2,0],g:[0,0,1,2,3,0],l:1,d:'A-dur. Tre fingrar på rad i andra bandet – vinkla dem så de får plats.'},
+ Asus2:{f:[-1,0,2,2,0,0],g:[0,0,1,2,0,0],l:1,d:'Asus2. Svävande och öppet – två fingrar. Låter snyggt mellan A och Am.'},
+ D:{f:[-1,-1,0,2,3,2],g:[0,0,0,1,3,2],l:1,d:'D-dur. En liten triangel på de tunna strängarna. Spela bara fyra strängar.'},
+ Dm:{f:[-1,-1,0,2,3,1],g:[0,0,0,2,3,1],l:2,d:'D-moll. Som D, men pekfingret flyttar till första bandet.'},
+ G:{f:[3,2,0,0,0,3],g:[2,1,0,0,0,3],l:2,d:'G-dur. Spänner över hela halsen och finns i tusentals låtar.'},
+ C:{f:[-1,3,2,0,1,0],g:[0,3,2,0,1,0],l:2,d:'C-dur. En trappa av fingrar. Krångligt i början – ge det en vecka.'},
+ E7:{f:[0,2,0,1,0,0],g:[0,2,0,1,0,0],l:1,d:'E7. Som E-dur med ett finger mindre. Bluesigt och vill gärna vidare till A.'},
+ A7:{f:[-1,0,2,0,2,0],g:[0,0,2,0,3,0],l:1,d:'A7. Som A-dur men G-strängen är öppen. Lätt och användbart.'},
+ D7:{f:[-1,-1,0,2,1,2],g:[0,0,0,2,1,3],l:2,d:'D7. En spegelvänd D – vill gärna gå vidare till G.'},
+ G7:{f:[3,2,0,0,0,1],g:[3,2,0,0,0,1],l:2,d:'G7. Som G, men tunna E-strängen trycks i första bandet. Leder hem till C.'},
+ Cadd9:{f:[-1,3,2,0,3,3],g:[0,2,1,0,3,4],l:2,d:'Cadd9. Låter modernt och ringigt – och är superlätt att byta till från G.'},
+ Fmaj7:{f:[-1,-1,3,2,1,0],g:[0,0,3,2,1,0],l:2,d:'Fmaj7. Den snälla lillasystern till F-dur. Drömsk klang.'},
+ B7:{f:[-1,2,1,2,0,2],g:[0,2,1,3,0,4],l:3,d:'B7. Fyra fingrar – en riktig utmaning. Klassiker i blues och visor.'},
+ F:{f:[1,3,3,2,1,1],g:[1,3,4,2,1,1],l:3,d:'F-dur. Barréackordet alla fruktar. Pekfingret trycker alla sex strängar. Kommer med tiden!'}
+};
+const LESS=[
+ {t:'Stäm och lär känna strängarna',w:'Allt låter bättre på en stämd gitarr.',s:[['Stäm gitarren med stämmaren','stam'],['Spela varje öppen sträng 4 gånger till metronomen på 60','ova:rytm'],['Säg strängarnas namn högt medan du spelar dem',null]]},
+ {t:'Ditt första ackord: Em',w:'Två fingrar, sex strängar.',s:[['Lär dig greppet för Em','ackord:Em'],['Få godkänt i ackordkollen på Em','ackord:Em'],['Spela 4 nedslag per takt i 2 minuter på 60','ova:rytm']]},
+ {t:'Am och E',w:'Samma form – bara flyttad.',s:[['Lär dig Am','ackord:Am'],['Lär dig E','ackord:E'],['Byt Am ↔ E i en minut','ova:byten:Am-E']]},
+ {t:'G och snabba byten',w:'Lyft alla fingrar samtidigt.',s:[['Lär dig G','ackord:G'],['Byt Em ↔ G – sikta på 20 byten','ova:byten:Em-G'],['Gör fingerövningen Spindeln','ova:fing']]},
+ {t:'D och din första låt',w:'Två ackord räcker långt.',s:[['Lär dig D','ackord:D'],['Byt G ↔ D','ova:byten:G-D'],['Spela "Hej tomtegubbar" på 60 % tempo','latar:tomte']]},
+ {t:'Ned-upp och rytmspelet',w:'Högerhanden är halva musiken.',s:[['Öva mönstret Ned-upp på 70','ova:rytm'],['Få minst 80 % i rytmspelet','ova:spel'],['Gör 5 frågor i gehörsträningen','ova:ora']]},
+ {t:'C och de fyra stora',w:'G D Em C – grunden i hundratals poplåtar.',s:[['Lär dig C','ackord:C'],['Byt Em ↔ C','ova:byten:Em-C'],['Spela "Första låten"','latar:forsta']]},
+ {t:'Pop-slaget',w:'Ned, ned-upp, upp-ned-upp.',s:[['Öva Pop-slaget på 70','ova:rytm'],['Klara Pop-slaget i rytmspelet','ova:spel'],['Spela "Första låten" med Pop-slaget','latar:forsta']]},
+ {t:'Moll och visor',w:'Am, Dm och E – vemod på riktigt.',s:[['Lär dig Dm','ackord:Dm'],['Byt Am ↔ Dm','ova:byten:Am-Dm'],['Spela "Vem kan segla förutan vind"','latar:segla']]},
+ {t:'Sjuackord och vals',w:'Nu börjar det låta som riktig musik.',s:[['Lär dig G7 och D7','ackord:G7'],['Spela "Amazing Grace" i 3/4-takt','latar:grace'],['Spela en låt med tempo 100 %','latar']]}
+];
+const PAIRS=['Em-G','Am-E','Am-C','C-G','G-D','D-A','Em-C','Am-Dm','A-E','G-Cadd9','E7-A7','C-Fmaj7'];
+const PATS={4:[{n:'Bara nedslag',p:'N-N-N-N-',d:'Ett slag per pulsslag. Börja alltid här.'},{n:'Ned-upp',p:'NUNUNUNU',d:'Åttondelar – ner på slaget, upp mellan slagen.'},{n:'Pop-slaget',p:'N-NU-UNU',d:'Ned, ned-upp, upp-ned-upp. Handen fortsätter i pausen – den missar bara strängarna.'},{n:'Folk',p:'N-N-NUNU',d:'Två lugna nedslag, sedan fyra snabba. Bra för visor.'},{n:'Rock',p:'NNNNNNNN',d:'Bara nedslag i åttondelar – tungt och drivande.'}],
+ 3:[{n:'Vals',p:'N-N-N-',d:'Tre nedslag per takt: ETT två tre.'},{n:'Vals med upp',p:'N-NUNU',d:'Ned, ned-upp, ned-upp. Mjukt och gungande.'}]};
+const SONGS=[
+ {id:'tomte',t:'Hej tomtegubbar',by:'Traditionell',m:4,bpm:96,lv:1,l:[[['G','G'],'Hej tomtegubbar, slå i glasen'],[['D','G'],'och låt oss lustiga vara'],[['G','G'],'En liten tid vi leva här'],[['D','G'],'med mycket möda och stort besvär'],[['G','G'],'Hej tomtegubbar, slå i glasen'],[['D','G'],'och låt oss lustiga vara']]},
+ {id:'forsta',t:'Första låten',by:'Gitarrskolans övningslåt',m:4,bpm:84,lv:2,l:[[['G','D'],'Jag tar fram gitarren när kvällen kommer'],[['Em','C'],'fingrarna ömmar men jag spelar ändå'],[['G','D'],'ett ackord i taget, en takt i taget'],[['Em','C'],'snart sitter låten, snart kan jag gå'],[['G','D'],'vidare, vidare, sträng efter sträng'],[['Em','C','G','G'],'och hela huset sjunger med en gång']]},
+ {id:'segla',t:'Vem kan segla förutan vind',by:'Traditionell',m:3,bpm:100,lv:2,l:[[['Am','E'],'Vem kan segla förutan vind?'],[['Am','E'],'Vem kan ro utan åror?'],[['Am','Dm'],'Vem kan skiljas från vännen sin'],[['Am','E','Am'],'utan att fälla tårar?'],[['Am','E'],'Jag kan segla förutan vind'],[['Am','E'],'jag kan ro utan åror'],[['Am','Dm'],'men ej skiljas från vännen min'],[['Am','E','Am'],'utan att fälla tårar']]},
+ {id:'jul',t:'Nu tändas tusen juleljus',by:'Emmy Köhler, 1898',m:4,bpm:80,lv:2,l:[[['C','G'],'Nu tändas tusen juleljus'],[['C','C'],'på jordens mörka rund'],[['Fmaj7','C'],'och tusen, tusen stråla ock'],[['G','C'],'på himlens djupblå grund']]},
+ {id:'grace',t:'Amazing Grace',by:'John Newton, 1779',m:3,bpm:84,lv:3,l:[[['G','G7'],'Amazing grace! How sweet the sound'],[['C','G'],'that saved a wretch like me!'],[['G','G'],'I once was lost, but now am found;'],[['D','G'],'was blind, but now I see.']]}
+];
+const FX=[
+ {n:'Spindeln',d:'1-2-3-4 på varje sträng, ett finger per band. Långsamt och rent före snabbt.',seq:(()=>{const a=[];for(let s=0;s<6;s++)for(let f=1;f<=4;f++)a.push([s,f]);for(let s=5;s>=0;s--)for(let f=4;f>=1;f--)a.push([s,f]);return a})()},
+ {n:'Klättraren',d:'1-3 och 2-4 – tränar sträckning mellan fingrarna.',seq:(()=>{const a=[];for(let s=0;s<6;s++)a.push([s,1],[s,3],[s,2],[s,4]);return a})()},
+ {n:'Melodi: Blinka lilla',d:'En känd melodi på de tre tunnaste strängarna. Nu spelar du enstaka toner!',seq:[[3,0],[3,0],[4,0],[4,0],[4,2],[4,2],[4,0],[3,4],[3,4],[3,2],[3,2],[2,4],[2,4],[3,0]]}
+];
+const FAQ=[
+ ['Strängen surrar eller skramlar','Tryck strax bakom bandstaven, inte mitt i rutan. Tryck lite hårdare och håll fingret stående på toppen.'],
+ ['Någon sträng låter dämpat','Ett annat finger nuddar strängen. Kröka fingrarna mer, som om du höll en tennisboll, och håll tummen bakom halsen.'],
+ ['Det gör ont i fingertopparna','Helt normalt de första 2–3 veckorna. Öva kort och ofta – 10 minuter om dagen – så bildas förhårdnader. Ta paus om det svider.'],
+ ['Bytena går för långsamt','Lyft alla fingrar samtidigt och sätt ner dem som en grupp. Leta efter "ankarfingrar" som kan ligga kvar mellan ackorden.'],
+ ['Handleden gör ont','Håll handleden rak och axlarna avslappnade. Sänk gitarrhalsen lite. Ont i leder ska inte kännas – ta paus.'],
+ ['F-dur är omöjligt','Börja med Fmaj7. Öva barrégreppet en minut om dagen – efter ett par veckor brukar det lossna.']
+];
+/* ================= STATE ================= */
+const K='gitarrskolan2';const S0={xp:0,done:{},xpk:{},best:{},days:{},bd:{},daily:{},songs:{},q:{r:0,t:0},gBest:0,tuned:0,chk:0,left:false,vol:80,sub:'byten'};
+let S=structuredClone(S0);try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
+function streak(){let n=0;const d=new Date();if(!(S.days[today()]>=60))d.setDate(d.getDate()-1);while(S.days[dkey(d)]>=60){n++;d.setDate(d.getDate()-1)}return n}
+const totMin=()=>Math.floor(Object.values(S.days).reduce((a,b)=>a+b,0)/60);
+const lvlOf=x=>Math.floor(Math.sqrt(x/50))+1,need=l=>50*l*l;
+/* ================= UI HELPERS ================= */
+function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),2700)}
+function confetti(){const c=$('#conf');for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=['#e8892b','#2f6bff','#f7b860','#4fd38a','#fff'][i%5];e.style.animationDelay=Math.random()*.5+'s';e.style.animationDuration=1.2+Math.random()+'s';c.append(e);setTimeout(()=>e.remove(),2600)}}
+function xp(n,why){const before=lvlOf(S.xp);S.xp+=n;if(why)toast('+'+n+' XP · '+why);const after=lvlOf(S.xp);if(after>before){setTimeout(()=>{toast('Nivå '+after+'! Snyggt spelat');confetti()},500)}save();checkBadges();renderTop()}
+function once(k,n,why){if(S.xpk[k])return;S.xpk[k]=1;xp(n,why)}
+/* ================= DAGLIGA UPPDRAG ================= */
+const MPOOL=[{k:'min',t:'Öva 10 minuter',n:600,go:'kurs'},{k:'song',t:'Spela igenom en låt',n:1,go:'latar'},{k:'quiz',t:'5 rätt i gehörsträningen',n:5,go:'ova:ora'},{k:'switch',t:'En minut ackordbyten',n:1,go:'ova:byten'},{k:'game',t:'Spela rytmspelet',n:1,go:'ova:spel'},{k:'tune',t:'Stäm gitarren',n:1,go:'stam'},{k:'fing',t:'Gör en fingerövning',n:1,go:'ova:fing'},{k:'chk',t:'Få godkänt i ackordkollen',n:1,go:'ackord'}];
+function todaysMissions(){const t=today();if(!S.daily[t]){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;const rest=MPOOL.slice(1);const pick=[];while(pick.length<2){h=(h*1103515245+12345)>>>0;const m=rest[h%rest.length];if(!pick.includes(m.k))pick.push(m.k)}S.daily={[t]:{ks:['min',...pick],p:{}}};save()}return S.daily[t]}
+function mission(k,amt=1){const d=todaysMissions();if(!d.ks.includes(k))return;const m=MPOOL.find(x=>x.k===k);const was=(d.p[k]||0)>=m.n;d.p[k]=(d.p[k]||0)+amt;if(!was&&d.p[k]>=m.n){toast('Uppdrag klart: '+m.t);xp(30)}save();if(cur==='hem')renderHome()}
+/* ================= MÄRKEN ================= */
+const BADGES=[
+ ['tune1','Stämd och klar',()=>S.tuned>=1],['chk1','Första ackordet',()=>S.chk>=1],['str3','3 dagar i rad',()=>streak()>=3],['str7','En hel vecka',()=>streak()>=7],
+ ['sw30','30 byten',()=>Object.values(S.best).some(v=>v>=30)],['sw50','Blixtsnabb',()=>Object.values(S.best).some(v=>v>=50)],['song1','Första låten',()=>Object.keys(S.songs).length>=1],['song5','Hela låtboken',()=>Object.keys(S.songs).length>=SONGS.length],
+ ['ear10','Gehörsgeni',()=>S.q.r>=10],['g90','Rytmmaskin',()=>S.gBest>=90],['min60','En timme',()=>totMin()>=60],['kurs','Kursen klar',()=>LESS.every((l,i)=>l.s.every((_,j)=>S.done[i+'.'+j]))],['lvl5','Nivå 5',()=>lvlOf(S.xp)>=5]];
+function checkBadges(){for(const[k,n,f]of BADGES){if(!S.bd[k]&&f()){S.bd[k]=today();toast('Nytt märke: '+n);confetti();S.xp+=25;save()}}}
+/* ================= ÖVNINGSTID ================= */
+let lastAct=Date.now();['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>lastAct=Date.now(),{passive:true}));
+setInterval(()=>{if(document.hidden)return;if(Date.now()-lastAct<45000||Clock.run||mic){const t=today();S.days[t]=(S.days[t]||0)+1;const s=S.days[t];if(s%60===0){mission('min',60);xp(2);}if(s%10===0){save();renderTop()}}},1000);
+/* ================= LJUD ================= */
+let ac,master;const AC=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=S.vol/100;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
+const bufC=new Map();
+function ksBuf(f,dur){const k=f.toFixed(1)+'|'+dur;if(bufC.has(k))return bufC.get(k);const a=AC(),sr=a.sampleRate,N=Math.round(sr/f),L=Math.floor(sr*dur),b=a.createBuffer(1,L,sr),d=b.getChannelData(0),r=new Float32Array(N);for(let i=0;i<N;i++)r[i]=Math.random()*2-1;let p=0;const damp=f<120?.4992:.4985;for(let i=0;i<L;i++){const nx=(p+1)%N;d[i]=r[p];r[p]=(r[p]+r[nx])*damp;p=nx}bufC.set(k,b);return b}
+function pluck(f,t,vol=.5,dur=2.4){const a=AC(),s=a.createBufferSource(),g=a.createGain(),lp=a.createBiquadFilter();lp.frequency.value=3200;s.buffer=ksBuf(f,dur);g.gain.value=vol;s.connect(lp).connect(g).connect(master);s.start(t||a.currentTime);return g}
+const fq=(i,fr)=>HZ[i]*2**(fr/12);
+function strum(name,t,up,gap=.025,vol=.28){const c=CH[name];if(!c)return;const a=AC();t=t||a.currentTime;const idx=[0,1,2,3,4,5].filter(i=>c.f[i]>=0);if(up)idx.reverse();idx.forEach((i,k)=>pluck(fq(i,c.f[i]),t+k*gap,vol*(up?.8:1)))}
+function click(t,acc,vol=.3){const a=AC(),o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1700:1050;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(master);o.start(t);o.stop(t+.06)}
+let noiseB;function noise(){if(!noiseB){const a=AC();noiseB=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseB}
+function kick(t){const a=AC(),o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(master);o.start(t);o.stop(t+.32)}
+function hiss(t,freq,vol,dec){const a=AC(),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise();f.type='highpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+dec+.02)}
+const snare=(t,v=.35)=>{hiss(t,1200,v,.16);const a=AC(),o=a.createOscillator(),g=a.createGain();o.frequency.value=190;g.gain.setValueAtTime(v*.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(master);o.start(t);o.stop(t+.1)};
+const hat=(t,v=.12)=>hiss(t,7500,v,.04);
+const ROOT={C:36,D:38,E:40,F:41,G:43,A:45,B:47};
+function bass(name,t,dur){const a=AC(),m=ROOT[name[0]],o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();o.type='triangle';o.frequency.value=440*2**((m-69)/12);lp.frequency.value=600;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(lp).connect(g).connect(master);o.start(t);o.stop(t+dur+.02)}
+/* gemensam klocka (en sak spelar åt gången) */
+const Clock={run:false,iv:0,next:0,i:0,spb:2,bpm:80,fn:null,owner:'',
+ start(owner,bpm,spb,fn){this.stop();const a=AC();this.owner=owner;this.bpm=bpm;this.spb=spb;this.fn=fn;this.i=0;this.next=a.currentTime+.08;this.run=true;this.iv=setInterval(()=>this.tick(),25)},
+ tick(){while(this.run&&this.next<ac.currentTime+.12){const r=this.fn(this.i,this.next);if(r===false){this.stop();return}this.next+=60/this.bpm/this.spb;this.i++}},
+ stop(){if(!this.run)return;this.run=false;clearInterval(this.iv);const o=this.owner;this.owner='';(stopHooks[o]||(()=>{}))()},
+ ui(t,f){setTimeout(f,Math.max(0,(t-ac.currentTime)*1000))}};
+const stopHooks={};
+/* ================= ACKORDDIAGRAM ================= */
+function diagram(name,dark,small){const c=CH[name],ink=dark?'#f7ede4':'currentColor';let f=c.f.slice(),g=c.g.slice(),nm=STR.slice();if(S.left){f.reverse();g.reverse();nm.reverse()}
+ const max=Math.max(...f),base=max>4?Math.min(...f.filter(x=>x>0)):1,W=180,H=210,x0=28,y0=40,sw=25,fh=36;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grepp för ${name}"><g stroke="${ink}" fill="none">`;
+ s+=base===1?`<rect x="${x0-1}" y="${y0-6}" width="${sw*5+2}" height="7" rx="2" fill="${ink}" stroke="none"/>`:`<text x="${x0-16}" y="${y0+fh*.6}" font-size="13" fill="${ink}" stroke="none">${base}</text>`;
+ for(let i=1;i<=4;i++)s+=`<line x1="${x0}" x2="${x0+sw*5}" y1="${y0+i*fh}" y2="${y0+i*fh}" stroke-width="2" opacity=".5"/>`;
+ for(let i=0;i<6;i++){const th=S.left?1+i*.3:2.6-i*.3;s+=`<line x1="${x0+i*sw}" x2="${x0+i*sw}" y1="${y0}" y2="${y0+4*fh}" stroke-width="${th}"/>`}
+ s+='</g>';
+ const barre=name==='F';if(barre)s+=`<rect x="${x0-9}" y="${y0+.5*fh-11}" width="${sw*5+18}" height="22" rx="11" fill="#e8892b"/><text x="${x0+sw*2.5}" y="${y0+.5*fh+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>`;
+ f.forEach((fr,i)=>{const x=x0+i*sw;if(fr<0)s+=`<text x="${x}" y="${y0-14}" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}">X</text>`;else if(fr===0)s+=`<circle cx="${x}" cy="${y0-19}" r="6" fill="none" stroke="${ink}" stroke-width="2"/>`;else if(!(barre&&fr===1)){const y=y0+(fr-base+.5)*fh;s+=`<circle cx="${x}" cy="${y}" r="11.5" fill="#e8892b"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${g[i]}</text>`}});
+ if(!small)nm.forEach((n,i)=>s+=`<text x="${x0+i*sw}" y="${H-4}" text-anchor="middle" font-size="12" fill="${ink}" opacity=".7">${n}</text>`);
+ return s+'</svg>'}
+/* ================= NAVIGERING ================= */
+const VIEWS=['hem','kurs','latar','ova','ackord','stam'];let cur='hem';
+function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='hem';if(cur!==h){if(Clock.run&&!(cur==='ova'&&h==='ova'))Clock.stop();if(h!=='stam'&&h!=='ackord')stopMic()}cur=h;VIEWS.forEach(v=>$('#'+v).classList.toggle('show',v===h));$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));if(h==='hem')renderHome();if(h==='kurs')renderLessons();if(h==='ova')showSub(S.sub);if(h==='stam')drawStr()}
+addEventListener('hashchange',route);
+function go(tgt){const p=tgt.split(':');const v=p[0];if(v==='ackord'&&p[1])pick(p[1]);if(v==='ova'&&p[1]){S.sub=p[1];if(p[1]==='byten'&&p[2]){$('#pairSel').value=p[2];drawPair()}}if(v==='latar'){if(p[1])openSong(p[1]);else closeSong()}if(location.hash==='#'+v)route();else location.hash=v;scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}});
+/* ================= HEM ================= */
+function renderTop(){const l=lvlOf(S.xp);$('#navLvl').textContent='Nivå '+l+' · '+S.xp+' XP'}
+function renderHome(){checkBadges();renderTop();const h=new Date().getHours();$('#greet').textContent=h<5?'Nattövning? Respekt!':h<10?'God morgon!':h<18?'Hej gitarrist!':'God kväll!';
+ const st=streak();$('#heroTxt').textContent=st>1?st+' dagar i rad – håll kedjan vid liv!':'Tio minuter om dagen slår två timmar på söndagen.';
+ $('#hStreak').textContent=st;$('#hMin').textContent=Math.floor((S.days[today()]||0)/60);$('#hTot').textContent=totMin();
+ const l=lvlOf(S.xp),lo=need(l-1),hi=need(l);$('#hLvl').textContent=l;$('#hXp').textContent=(S.xp-lo)+' / '+(hi-lo)+' XP';$('#ringArc').style.strokeDashoffset=276.5*(1-(S.xp-lo)/(hi-lo));
+ const d=todaysMissions();$('#missions').innerHTML=d.ks.map(k=>{const m=MPOOL.find(x=>x.k===k),p=Math.min(d.p[k]||0,m.n),ok=p>=m.n,txt=k==='min'?Math.floor(p/60)+' / 10 min':p+' / '+m.n;return `<div class="mis${ok?' done':''}"><span class="ck">${ok?'✓':''}</span><div class="grow"><div>${m.t}</div><div class="pb"><i style="width:${p/m.n*100}%"></i></div><div class="small mut">${txt}</div></div>${ok?'':`<a href="#" data-go="${m.go}">Kör</a>`}</div>`}).join('');
+ const days=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);days.push(x)}const mx=Math.max(10,...days.map(x=>(S.days[dkey(x)]||0)/60));
+ $('#week').innerHTML=days.map((x,i)=>{const m=Math.floor((S.days[dkey(x)]||0)/60);return `<div class="${i===6?'td':''}"><span>${m}</span><i style="height:${m/mx*80}%"></i><span>${['sö','må','ti','on','to','fr','lö'][x.getDay()]}</span></div>`}).join('');
+ $('#badges').innerHTML=BADGES.map(([k,n])=>`<div class="bd${S.bd[k]?' got':''}"><svg viewBox="0 0 40 46"><use href="#i-pick"/></svg>${n}</div>`).join('');
+ $('#bdCount').textContent=Object.keys(S.bd).length+' av '+BADGES.length;
+ const ni=LESS.findIndex((l,i)=>!l.s.every((_,j)=>S.done[i+'.'+j]));$('#contBtn').textContent=ni<0?'Kursen klar – spela låtar':'Fortsätt: steg '+(ni+1);}
+$('#contBtn').onclick=()=>go(LESS.findIndex((l,i)=>!l.s.every((_,j)=>S.done[i+'.'+j]))<0?'latar':'kurs');
+$('#optLeft').checked=S.left;$('#optLeft').onchange=e=>{S.left=e.target.checked;save();pick(curCh);renderGrid();drawPair();drawStr()};
+$('#optVol').value=S.vol;$('#optVol').oninput=e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol/100;save()};
+$('#resetBtn').onclick=()=>$('#resetAsk').hidden=false;$('#resetNo').onclick=()=>$('#resetAsk').hidden=true;
+$('#resetYes').onclick=()=>{S=structuredClone(S0);save();$('#resetAsk').hidden=true;renderHome();toast('Allt är nollställt')};
+/* ================= KURS ================= */
+function renderLessons(){const firstOpen=LESS.findIndex((l,i)=>!l.s.every((_,j)=>S.done[i+'.'+j]));
+ $('#lessons').innerHTML=LESS.map((l,li)=>{const n=l.s.filter((_,si)=>S.done[li+'.'+si]).length,all=n===l.s.length;
+ return `<details class="lesson${all?' done':li===firstOpen?' now':''}"${li===firstOpen?' open':''}><summary><span class="num">${all?'✓':li+1}</span><span class="grow"><h3>${l.t}</h3><div class="why">${l.w}</div><div class="pb"><i style="width:${n/l.s.length*100}%"></i></div></span><span class="mut small">${n}/${l.s.length}</span></summary><ul class="steps">${l.s.map((s,si)=>`<li><input type="checkbox" id="c${li}_${si}" data-k="${li}.${si}"${S.done[li+'.'+si]?' checked':''}><label for="c${li}_${si}">${s[0]}</label>${s[1]?`<a href="#" data-go="${s[1]}">Öppna</a>`:''}</li>`).join('')}</ul></details>`}).join('')}
+$('#lessons').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.done[k]=e.target.checked;if(e.target.checked){once('l'+k,10,'moment klart');const li=+k.split('.')[0];if(LESS[li].s.every((_,j)=>S.done[li+'.'+j])){once('L'+li,50,'steg '+(li+1)+' klart!');confetti()}}save();renderLessons()});
+/* ================= ACKORD ================= */
+let curCh='Em',filt=0;
+function pick(n){curCh=n;$('#bigPic').innerHTML=diagram(n,true);$('#bigName').textContent=n;$('#bigDesc').textContent=CH[n].d;$$('.ch').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===n));wantPcs()}
+function renderGrid(){$('#chordGrid').innerHTML=Object.keys(CH).filter(n=>!filt||CH[n].l===filt).map(n=>`<button class="ch" data-c="${n}" aria-pressed="${n===curCh}"><b style="font-size:21px">${n}</b> <span class="stars small">${'●'.repeat(CH[n].l)}</span>${diagram(n,false,true)}</button>`).join('')}
+$('#chordGrid').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b){pick(b.dataset.c);strum(b.dataset.c);scrollTo({top:0,behavior:'smooth'})}});
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=+b.dataset.f;$$('#filters button').forEach(x=>x.classList.toggle('on',x===b));renderGrid()});
+$('#strumBtn').onclick=()=>{strum(curCh,0,false,.03,.35);once('hear'+curCh,3)};
+$('#slowBtn').onclick=()=>strum(curCh,0,false,.45,.45);
+$('#faq').innerHTML=FAQ.map(([q,a])=>`<details><summary>${q}</summary><p class="mut" style="margin:0 0 14px">${a}</p></details>`).join('');
+/* ================= MIKROFON ================= */
+let mic=null,micMode='',micRaf=0;
+async function startMic(mode){if(!navigator.mediaDevices?.getUserMedia){return micErr()}try{const a=AC();if(!mic){const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=a.createMediaStreamSource(st),an=a.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;src.connect(an);mic={st,an,td:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount)}}micMode=mode;cancelAnimationFrame(micRaf);loop();return true}catch(e){return micErr()}}
+function micErr(){const m='Mikrofonen gick inte att starta. Den är blockerad när appen visas inuti Claude – öppna GitHub-versionen eller tillåt mikrofonen i webbläsaren.';$('#micMsg').textContent=m;$('#chkTxt').textContent=m;return false}
+function stopMic(){cancelAnimationFrame(micRaf);if(mic){mic.st.getTracks().forEach(t=>t.stop());mic=null}micMode='';$('#micBtn').textContent='Starta mikrofonen';$('#chk').hidden=true}
+let lastT=0;function loop(){micRaf=requestAnimationFrame(loop);const n=performance.now();if(n-lastT<45)return;lastT=n;if(micMode==='tune')tuneFrame();else if(micMode==='chk')chkFrame()}
+/* ---- stämmare ---- */
+function yin(b,sr){let rms=0;for(let i=0;i<b.length;i+=4)rms+=b[i]*b[i];rms=Math.sqrt(rms/(b.length/4));if(rms<.008)return -1;const W=2048,maxT=Math.min(1300,b.length-W),d=new Float32Array(maxT);for(let t=1;t<maxT;t++){let s=0;for(let i=0;i<W;i++){const v=b[i]-b[i+t];s+=v*v}d[t]=s}d[0]=1;let run=0;for(let t=1;t<maxT;t++){run+=d[t];d[t]=d[t]*t/(run||1)}const minT=Math.floor(sr/1000);let t=minT;while(t<maxT&&d[t]>.13)t++;if(t>=maxT-1)return -1;while(t+1<maxT&&d[t+1]<d[t])t++;const a=d[t-1],c=d[t+1],den=a+c-2*d[t];const tt=den?t+(a-c)/(2*den):t;return sr/tt}
+let hist=[],okSince=0,tunedSet=new Set(),lockStr=-1;
+const ticks=[];for(let c=-50;c<=50;c+=10){const ang=c*.9*Math.PI/180,r1=c%50?172:168,r2=186;ticks.push(`<line x1="${200+Math.sin(ang)*r1}" y1="${210-Math.cos(ang)*r1}" x2="${200+Math.sin(ang)*r2}" y2="${210-Math.cos(ang)*r2}" stroke="rgba(255,255,255,.5)" stroke-width="${c%50?2:3}"/>`)}
+$('#ticks').innerHTML=ticks.join('')+'<text x="40" y="228" fill="#cdb9a6" font-size="14" text-anchor="middle">för låg</text><text x="360" y="228" fill="#cdb9a6" font-size="14" text-anchor="middle">för hög</text>';
+function drawStr(){let idx=[0,1,2,3,4,5];if(S.left)idx.reverse();$('#tStr').innerHTML=idx.map(i=>`<button data-i="${i}" class="${tunedSet.has(i)?'ok':''}${lockStr===i?' cur':''}"><b>${STR[i]}</b><small>${6-i}:a</small></button>`).join('')}
+function tuneFrame(){mic.an.getFloatTimeDomainData(mic.td);const f=yin(mic.td,ac.sampleRate);if(f<60||f>1100){if(hist.length)hist.shift();if(!hist.length){$('#tCent').textContent='Knäpp en sträng…'}return}
+ hist.push(f);if(hist.length>5)hist.shift();const fm=[...hist].sort((a,b)=>a-b)[hist.length>>1];
+ let si=0,bd=1e9;HZ.forEach((h,i)=>{const d=Math.abs(1200*Math.log2(fm/h));if(d<bd){bd=d;si=i}});
+ const midi=69+12*Math.log2(fm/440),nr=Math.round(midi);let cents,label;
+ if(bd<250){cents=1200*Math.log2(fm/HZ[si]);label=STR[si];if(lockStr!==si){lockStr=si;drawStr()}}else{cents=(midi-nr)*100;label=NOTES[nr%12]}
+ const cc=Math.max(-50,Math.min(50,cents));$('#needle').style.transform=`rotate(${cc*.9}deg)`;$('#tNote').textContent=label;
+ const ok=Math.abs(cents)<5;$('#tNote').style.color=ok?'#4fd38a':'';
+ $('#tCent').textContent=ok?'Perfekt!':(cents<0?'För låg – skruva upp ':'För hög – skruva ner ')+'('+(cents>0?'+':'')+Math.round(cents)+' cent)';
+ if(ok&&bd<250){if(!okSince)okSince=performance.now();if(performance.now()-okSince>700&&!tunedSet.has(si)){tunedSet.add(si);drawStr();if(tunedSet.size===6){S.tuned++;mission('tune');once('tune'+today(),15,'gitarren är stämd');toast('Alla strängar stämda!');confetti()}save()}}else okSince=0}
+$('#micBtn').onclick=async()=>{if(mic&&micMode==='tune'){stopMic();return}$('#micMsg').textContent='';if(await startMic('tune'))$('#micBtn').textContent='Stoppa mikrofonen'};
+let tLoopIv;$('#tStr').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;clearInterval(tLoopIv);pluck(HZ[i],0,.7,3);if($('#tLoop').checked)tLoopIv=setInterval(()=>pluck(HZ[i],0,.7,3),2600);if(!mic){mission('tune');}});
+$('#tLoop').onchange=e=>{if(!e.target.checked)clearInterval(tLoopIv)};
+/* ---- ackordkollen ---- */
+let want=[],chkState={on:false,acc:null,n:0,t0:0,prev:0};
+function wantPcs(){const c=CH[curCh];want=[...new Set(c.f.map((fr,i)=>fr<0?-1:(MIDI[i]+fr)%12).filter(x=>x>=0))];$('#chroma').innerHTML=NOTES.map((n,i)=>`<div class="${want.includes(i)?'want':''}"><i style="height:3%"></i>${n}</div>`).join('');$('#verdict').textContent=''}
+$('#chkBtn').onclick=async()=>{$('#chk').hidden=false;$('#chkTxt').textContent='Slå ackordet en gång och låt det klinga.';if(!(await startMic('chk')))return};
+$('#chkStop').onclick=()=>stopMic();
+function chkFrame(){mic.an.getFloatTimeDomainData(mic.td);let r=0;for(let i=0;i<mic.td.length;i+=8)r+=mic.td[i]**2;r=Math.sqrt(r/(mic.td.length/8));const n=performance.now();
+ if(!chkState.on&&r>.03&&r>chkState.prev*1.8&&n-chkState.t0>1200){chkState={on:true,acc:new Float32Array(12),n:0,t0:n,prev:r};$('#chkTxt').textContent='Lyssnar…'}
+ chkState.prev=r*.6+chkState.prev*.4;if(!chkState.on)return;if(n-chkState.t0<90)return;
+ mic.an.getFloatFrequencyData(mic.fd);const bw=ac.sampleRate/mic.an.fftSize;for(let k=Math.floor(70/bw);k<1100/bw;k++){const f=k*bw,m=10**(mic.fd[k]/20);const pc=((Math.round(69+12*Math.log2(f/440))%12)+12)%12;chkState.acc[pc]+=m*m}chkState.n++;
+ if(n-chkState.t0>600){chkState.on=false;const a=chkState.acc,tot=a.reduce((x,y)=>x+y,0)||1,mx=Math.max(...a);$$('#chroma i').forEach((el,i)=>el.style.height=Math.max(3,a[i]/mx*100)+'%');const share=want.reduce((s,p)=>s+a[p],0)/tot;const weak=want.filter(p=>a[p]/mx<.08).map(p=>NOTES[p]);
+  let v;if(share>.72&&!weak.length){v='Rent! Det låter som '+curCh+'.';$('#verdict').style.color='var(--ok)';S.chk++;mission('chk');once('chk'+curCh,20,curCh+' sitter!');save()}else{v=share>.55?'Nästan! '+(weak.length?'Tonen '+weak.join(', ')+' hörs dåligt – kolla att ingen sträng dämpas.':'Lite brus från andra toner – tryck hårdare.'):'Inte riktigt – jämför med bilden och prova igen.';$('#verdict').style.color='var(--or2)'}
+  $('#verdict').textContent=v;$('#chkTxt').textContent='Slå igen när du vill. Orange staplar = toner som ska höras.'}}
+/* ================= LÅTAR ================= */
+let song=null;
+$('#songs').innerHTML=SONGS.map(s=>{const chs=[...new Set(s.l.flatMap(x=>x[0]))];return `<button class="song" data-s="${s.id}"><h3>${s.t}</h3><span class="small mut">${s.by}</span><span class="stars">${'●'.repeat(s.lv)}<span style="opacity:.25">${'●'.repeat(3-s.lv)}</span></span><div class="tags">${chs.map(c=>`<span class="tag">${c}</span>`).join('')}<span class="tag">${s.m}/4</span>${S.songs[s.id]?`<span class="tag" style="background:var(--or);color:#fff">Spelad ${S.songs[s.id]}×</span>`:''}</div></button>`}).join('');
+$('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)openSong(b.dataset.s)});
+$('#backSongs').onclick=()=>{Clock.stop();closeSong()};
+function closeSong(){$('#songList').hidden=false;$('#songPlay').hidden=true}
+function openSong(id){song=SONGS.find(s=>s.id===id);if(!song)return;$('#songList').hidden=true;$('#songPlay').hidden=false;$('#spTitle').textContent=song.t;
+ let b=0;$('#sheet').innerHTML=song.l.map(([c,t])=>`<div class="ln"><div class="chs">${c.map(x=>`<span class="chip" data-b="${b++}">${x}</span>`).join('')}</div><div class="ly">${t}</div></div>`).join('');
+ song.flat=song.l.flatMap(x=>x[0]);$('#spPat').innerHTML=PATS[song.m].map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');
+ $('#spBeat').innerHTML='<i></i>'.repeat(song.m);setNow(-1);spTempo();$('#spInfo').textContent=song.flat.length+' takter · '+song.m+'/4-takt · '+song.by}
+function setNow(b){const f=song.flat;const c=f[Math.max(0,b)],n=f[b+1];$('#spNow').textContent=b<0?f[0]:c;$('#spDia').innerHTML=diagram(b<0?f[0]:c,true,true);$('#spNext').textContent=b<0?f[1]||'–':n||'Slut';$('#spNextDia').innerHTML=(b<0?f[1]:n)?diagram(b<0?f[1]:n,true,true):'';$$('.chip').forEach(x=>{const i=+x.dataset.b;x.classList.toggle('cur',i===b);x.classList.toggle('past',i<b)});const el=$(`.chip[data-b="${b}"]`);if(el&&b%2===0)el.closest('.ln').scrollIntoView({block:'center',behavior:'smooth'})}
+function spTempo(){$('#spTempoV').textContent=$('#spTempo').value+'% ('+Math.round(song.bpm*$('#spTempo').value/100)+')';if(Clock.owner==='song')Clock.bpm=song.bpm*$('#spTempo').value/100}
+$('#spTempo').oninput=spTempo;
+stopHooks.song=()=>{$('#spPlay').textContent='Spela';$$('#spBeat i').forEach(x=>x.classList.remove('on'))};
+$('#spPlay').onclick=()=>{if(Clock.owner==='song'){Clock.stop();return}const m=song.m,spBar=m*2,count=spBar;$('#spPlay').textContent='Stoppa';
+ Clock.start('song',song.bpm*$('#spTempo').value/100,2,(i,t)=>{const pat=PATS[m][+$('#spPat').value].p;
+  if(i<count){if(i%2===0){click(t,i===0,.35);Clock.ui(t,()=>{$$('#spBeat i').forEach((x,k)=>x.classList.toggle('on',k===i/2));$('#spNow').textContent=String(m-i/2)})}return}
+  const s=i-count,bar=Math.floor(s/spBar),pos=s%spBar;
+  if(bar>=song.flat.length){finishSong();if($('#bLoop').checked){Clock.i=count-1;return}return false}
+  const c=song.flat[bar],beatDur=60/Clock.bpm;
+  if($('#bDr').checked){hat(t);if(pos===0||(m===4&&pos===4))kick(t);if(m===4&&(pos===2||pos===6))snare(t);if(m===3&&(pos===2||pos===4))snare(t,.18)}
+  if($('#bBa').checked&&(pos===0||(m===4&&pos===4)))bass(c,t,beatDur*1.8);
+  if($('#bGt').checked&&pat[pos]!=='-')strum(c,t,pat[pos]==='U',.014,pat[pos]==='U'?.13:.2);
+  if(pos%2===0)Clock.ui(t,()=>{$$('#spBeat i').forEach((x,k)=>x.classList.toggle('on',k===pos/2));if(pos===0)setNow(bar)})})};
+function finishSong(){S.songs[song.id]=(S.songs[song.id]||0)+1;mission('song');xp(20,'låt genomspelad');if(+$('#spTempo').value>=100)once('full'+song.id,30,'fullt tempo!');save()}
+/* ================= ÖVA: undermeny ================= */
+function showSub(o){S.sub=o;$$('#ovSub button').forEach(b=>b.classList.toggle('on',b.dataset.o===o));$$('.ov').forEach(d=>d.classList.toggle('show',d.id==='o-'+o));if(o==='spel')sizeGame();if(o==='fing')drawTab(-1);save()}
+$('#ovSub').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){if(Clock.run)Clock.stop();showSub(b.dataset.o)}});
+/* ---- ackordbyten ---- */
+$('#pairSel').innerHTML=PAIRS.map(p=>`<option value="${p}">${p.replace('-',' ↔ ')}</option>`).join('');
+let sw={on:false,n:0,t:60,iv:0,side:0};
+function drawPair(){const[a,b]=$('#pairSel').value.split('-');$('#pair').innerHTML=[a,b].map((c,i)=>`<div class="${i===sw.side?'cur':''}"><b>${c}</b>${diagram(c,true)}</div>`).join('');best()}
+function best(){const e=Object.entries(S.best).sort((a,b)=>b[1]-a[1]);$('#best').innerHTML=e.length?e.map(([k,v])=>`<li><span>${k.replace('-',' ↔ ')}</span><b>${v}/min</b></li>`).join(''):'<li class="mut">Inga rekord än – kör din första minut!</li>'}
+$('#pairSel').onchange=()=>{sw.side=0;drawPair()};
+function hit(){if(!sw.on)return;sw.n++;sw.side^=1;$('#swCnt').textContent=sw.n;$$('#pair>div').forEach((d,i)=>d.classList.toggle('cur',i===sw.side));strum($('#pairSel').value.split('-')[sw.side],0,false,.012,.16)}
+$('#hitBtn').onclick=hit;
+$('#swStart').onclick=()=>{if(sw.on){endSw(true);return}AC();sw={on:true,n:0,t:60,side:0};$('#swCnt').textContent=0;$('#swTime').textContent=60;$('#hitBtn').disabled=false;$('#swStart').textContent='Avbryt';$('#swMsg').textContent='Kör! Byt och tryck.';drawPair();sw.iv=setInterval(()=>{sw.t--;$('#swTime').textContent=sw.t;if(sw.t<=0)endSw(false)},1000)};
+function endSw(ab){clearInterval(sw.iv);sw.on=false;$('#hitBtn').disabled=true;$('#swStart').textContent='Starta en minut';if(ab){$('#swMsg').textContent='Avbrutet.';return}const k=$('#pairSel').value,old=S.best[k]||0;let m=sw.n+' byten på en minut. ';if(sw.n>old){S.best[k]=sw.n;m+=old?'Nytt rekord – förra var '+old+'!':'Ditt första rekord!';if(old)confetti()}else m+='Rekordet är '+old+'.';m+=sw.n<30?' Tips: lyft alla fingrar samtidigt.':' Starkt!';$('#swMsg').textContent=m;mission('switch');xp(Math.max(5,Math.round(sw.n/2)),'ackordbyten');save();best()}
+/* ---- rytm & metronom ---- */
+let pat=1,bpm=70,taps=[];
+$('#rytmCh').innerHTML=Object.keys(CH).map(n=>`<option>${n}</option>`).join('');
+function drawPat(){const p=PATS[4][pat].p;$('#slots').innerHTML=[...p].map((c,i)=>`<div class="slot"><div class="ar">${c==='N'?'↓':c==='U'?'↑':''}</div><div class="cn">${i%2?'och':i/2+1}</div></div>`).join('');$('#pats').innerHTML=PATS[4].map((x,i)=>`<button data-p="${i}" class="${i===pat?'on':''}">${x.n}</button>`).join('');$('#patDesc').textContent=PATS[4][pat].d;$('#dots').innerHTML='<i></i>'.repeat(4)}
+$('#pats').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pat=+b.dataset.p;drawPat()}});
+function setBpm(v){bpm=Math.max(40,Math.min(180,Math.round(v)));$('#bpm').value=bpm;$('#bpmV').textContent=bpm;if(Clock.owner==='met')Clock.bpm=bpm}
+$('#bpm').oninput=e=>setBpm(+e.target.value);$('#m5').onclick=()=>setBpm(bpm-5);$('#p5').onclick=()=>setBpm(bpm+5);
+$('#tapBtn').onclick=()=>{const n=performance.now();taps=taps.filter(t=>n-t<3000);taps.push(n);if(taps.length>1)setBpm(60000/((taps.at(-1)-taps[0])/(taps.length-1)))};
+stopHooks.met=()=>{$('#metBtn').textContent='Starta';$$('#slots .slot,#dots i').forEach(x=>x.classList.remove('now','on'))};
+$('#metBtn').onclick=()=>{if(Clock.owner==='met'){Clock.stop();return}$('#metBtn').textContent='Stoppa';
+ Clock.start('met',bpm,2,(i,t)=>{const s=i%8,c=PATS[4][pat].p[s];if(s===0&&i>0&&$('#ladder').checked&&(i/8)%4===0&&bpm<180)Clock.ui(t,()=>{setBpm(bpm+5);toast('Tempo '+bpm)});
+  if(s%2===0)click(t,s===0);if(c!=='-'&&$('#playCh').checked)strum($('#rytmCh').value,t,c==='U',.012,c==='U'?.13:.2);
+  Clock.ui(t,()=>{$$('#slots .slot').forEach((el,k)=>el.classList.toggle('now',k===s));$$('#dots i').forEach((d,k)=>d.classList.toggle('on',k===s>>1))})})};
+/* ---- rytmspel ---- */
+$('#gPat').innerHTML=PATS[4].map((p,i)=>`<option value="${i}"${i===1?' selected':''}>${p.n}</option>`).join('');
+const cv=$('#gc'),cx=cv.getContext('2d');let G=null,gRaf=0;
+function sizeGame(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);drawGame()}
+new ResizeObserver(()=>{if(S.sub==='spel')sizeGame()}).observe($('#game'));
+$('#gMsg').textContent='Bästa: '+(S.gBest?S.gBest+' %':'–');
+function drawGame(){const W=cv.clientWidth,H=cv.clientHeight,hy=H-70;cx.clearRect(0,0,W,H);
+ [0,1].forEach(l=>{cx.fillStyle=l?'rgba(122,160,255,.07)':'rgba(232,137,43,.07)';cx.fillRect(l*W/2+6,0,W/2-12,H)});
+ cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=3;cx.beginPath();cx.moveTo(10,hy);cx.lineTo(W-10,hy);cx.stroke();
+ cx.font='600 14px "Familjen Grotesk",sans-serif';cx.fillStyle='#cdb9a6';cx.textAlign='center';cx.fillText('NED',W/4,H-24);cx.fillText('UPP',W*3/4,H-24);
+ if(!G)return;const now=ac.currentTime,spd=(hy-20)/(4*60/G.bpm);
+ for(const n of G.notes){if(n.res&&n.res!=='miss'&&now-n.t>.3)continue;const y=hy-(n.t-now)*spd;if(y<-40||y>H+40)continue;const x=n.d==='N'?W/4:W*3/4;cx.globalAlpha=n.res==='miss'?.25:1;cx.fillStyle=n.res?(n.res==='miss'?'#888':'#4fd38a'):(n.d==='N'?'#e8892b':'#7aa0ff');
+  cx.beginPath();cx.arc(x,y,24,0,7);cx.fill();cx.fillStyle='#fff';cx.font='700 26px sans-serif';cx.fillText(n.d==='N'?'↓':'↑',x,y+9);cx.globalAlpha=1}}
+function gFrame(){drawGame();if(!G)return;const now=ac.currentTime;for(const n of G.notes)if(!n.res&&now-n.t>.2){n.res='miss';G.combo=0;judge('Miss','#ff7a66');upd()}if(now>G.end){endGame();return}gRaf=requestAnimationFrame(gFrame)}
+function judge(t,c){const j=$('#judge');j.textContent=t;j.style.color=c;clearTimeout(j._t);j._t=setTimeout(()=>j.textContent='',450)}
+function upd(){const done=G.notes.filter(n=>n.res);$('#gScore').textContent=(done.length?Math.round(G.pts/done.length):0)+'%';$('#gCombo').textContent=G.combo}
+function gInput(d){if(!G)return;const now=ac.currentTime;strum('Em',now,d==='U',.01,.12);let best=null,bd=.22;for(const n of G.notes){if(n.res)continue;const dt=Math.abs(n.t-now);if(dt<bd){bd=dt;best=n}}if(!best){judge('För tidigt','#cdb9a6');return}
+ if(best.d!==d){best.res='miss';G.combo=0;judge('Fel håll!','#ff7a66')}else{const p=bd<.06?100:bd<.12?75:45;best.res='hit';G.pts+=p;G.combo++;judge(p===100?'Perfekt!':p===75?'Bra!':'Okej','#4fd38a')}upd()}
+$('#gDown').onpointerdown=e=>{e.preventDefault();gInput('N')};$('#gUp').onpointerdown=e=>{e.preventDefault();gInput('U')};
+document.addEventListener('keydown',e=>{if(cur!=='ova')return;if(S.sub==='spel'&&G&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();gInput(e.key==='ArrowDown'?'N':'U')}if(S.sub==='byten'&&sw.on&&e.code==='Space'){e.preventDefault();hit()}});
+$('#gStart').onclick=()=>{if(G){endGame(true);return}const a=AC(),b=+$('#gBpm').value,p=PATS[4][+$('#gPat').value].p,e8=30/b,t0=a.currentTime+4*60/b+.3;G={bpm:b,notes:[],pts:0,combo:0,end:0};
+ for(let bar=0;bar<4;bar++)for(let s=0;s<8;s++)if(p[s]!=='-')G.notes.push({t:t0+(bar*8+s)*e8,d:p[s]});
+ for(let k=0;k<4+16;k++)click(a.currentTime+.3+k*60/b,k%4===0,k<4?.4:.22);G.end=t0+32*e8+.4;$('#gStart').textContent='Avbryt';upd();cancelAnimationFrame(gRaf);gFrame()};
+function endGame(ab){cancelAnimationFrame(gRaf);const g=G;G=null;$('#gStart').textContent='Starta spelet';drawGame();if(ab||!g)return;const acc=Math.round(g.pts/g.notes.length);$('#gScore').textContent=acc+'%';
+ let m='Resultat: '+acc+' %. ';if(acc>(S.gBest||0)){S.gBest=acc;m+='Nytt rekord!';confetti()}else m+='Bästa: '+S.gBest+' %.';$('#gMsg').textContent=m;mission('game');xp(Math.max(5,Math.round(acc/5)),'rytmspel');save()}
+/* ---- gehör ---- */
+let qMode='dm',qAns=null,qStreak=0,qDone=false;
+const DM=[['E','Dur'],['Em','Moll'],['A','Dur'],['Am','Moll'],['D','Dur'],['Dm','Moll'],['G','Dur'],['C','Dur']],ACK=['Em','Am','E','A','D','G','C','Dm'];
+function newQ(){qDone=false;$('#qTxt').textContent='Tryck för att höra ackordet';if(qMode==='dm'){qAns=DM[Math.floor(Math.random()*DM.length)];$('#qOpts').innerHTML=['Dur','Moll'].map(o=>`<button data-a="${o}">${o}</button>`).join('');$('#qHint').textContent='Dur låter glatt och ljust. Moll låter vemodigt.'}
+ else{const c=ACK[Math.floor(Math.random()*ACK.length)];qAns=[c,c];const o=new Set([c]);while(o.size<4)o.add(ACK[Math.floor(Math.random()*ACK.length)]);$('#qOpts').innerHTML=[...o].sort(()=>Math.random()-.5).map(x=>`<button data-a="${x}">${x}</button>`).join('');$('#qHint').textContent='Tips: lyssna på den lägsta tonen – den avslöjar ofta ackordet.'}}
+$('#qPlay').onclick=()=>{if(!qAns)newQ();strum(qAns[0],0,false,.03,.35);$('#qTxt').textContent='Vad hörde du?'};
+$('#qNext').onclick=()=>{newQ();strum(qAns[0],0,false,.03,.35);$('#qTxt').textContent='Vad hörde du?'};
+$$('[data-q]').forEach(b=>b.onclick=()=>{qMode=b.dataset.q;$$('[data-q]').forEach(x=>x.classList.toggle('on',x===b));newQ()});
+$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||qDone)return;qDone=true;const ok=b.dataset.a===qAns[1];S.q.t++;b.classList.add(ok?'right':'wrong');if(!ok)$$('#qOpts button').forEach(x=>{if(x.dataset.a===qAns[1])x.classList.add('right')});
+ if(ok){S.q.r++;qStreak++;mission('quiz');xp(5);$('#qTxt').textContent=qStreak>2?qStreak+' rätt i rad!':'Rätt!'}else{qStreak=0;$('#qTxt').textContent='Det var '+qAns[0]+'. Lyssna igen!';setTimeout(()=>strum(qAns[0],0,false,.03,.35),300)}
+ $('#qRight').textContent=S.q.r;$('#qTot').textContent=S.q.t;$('#qStreak').textContent=qStreak;save();setTimeout(()=>{if(qDone){newQ()}},1800)});
+$('#qRight').textContent=S.q.r;$('#qTot').textContent=S.q.t;newQ();
+/* ---- fingrar ---- */
+let fx=0;$('#fx').innerHTML=FX.map((f,i)=>`<button data-x="${i}" class="${i===fx?'on':''}">${f.n}</button>`).join('');
+$('#fx').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;Clock.stop();fx=+b.dataset.x;$$('#fx button').forEach(x=>x.classList.toggle('on',x===b));drawTab(-1)});
+function drawTab(hi){const sq=FX[fx].seq,n=sq.length,cw=34,W=40+n*cw,H=190;let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+ const ord=[5,4,3,2,1,0];ord.forEach((st,r)=>{const y=20+r*28;s+=`<text x="8" y="${y+5}" fill="#cdb9a6" font-size="14" font-weight="700">${STR[st]==='E'&&st===5?'e':STR[st]}</text><line x1="26" x2="${W-6}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>`});
+ sq.forEach(([st,fr],i)=>{const x=40+i*cw+cw/2,y=20+ord.indexOf(st)*28,on=i===hi;s+=`<rect x="${x-12}" y="${y-12}" width="24" height="24" rx="7" fill="${on?'#e8892b':'#2b1a12'}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${on?'#fff':'#f7ede4'}">${fr}</text>`});
+ $('#tab').innerHTML=s+'</svg>';$('#fDesc').textContent=FX[fx].d}
+$('#fBpm').oninput=e=>{$('#fBpmV').textContent=e.target.value;if(Clock.owner==='fing')Clock.bpm=+e.target.value};
+stopHooks.fing=()=>{$('#fPlay').textContent='Starta';drawTab(-1)};
+$('#fPlay').onclick=()=>{if(Clock.owner==='fing'){Clock.stop();return}$('#fPlay').textContent='Stoppa';const sq=FX[fx].seq;
+ Clock.start('fing',+$('#fBpm').value,1,(i,t)=>{if(i<4){click(t,i===0,.35);return}const k=i-4;if(k>=sq.length){mission('fing');xp(10,'fingerövning');return false}const[st,fr]=sq[k];click(t,k%4===0,.15);pluck(fq(st,fr),t,.45,1.2);Clock.ui(t,()=>{drawTab(k);const tb=$('#tab');tb.scrollLeft=Math.max(0,40+k*34-tb.clientWidth/2)})})};
+/* ================= START ================= */
+drawPat();drawPair();renderGrid();pick('Em');drawTab(-1);todaysMissions();route();renderTop();
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const t=$('#installTxt');t.innerHTML='';const b=document.createElement('button');b.className='pri';b.textContent='Installera appen';b.onclick=()=>{deferred.prompt()};t.append(b)});
+}
+</script>
+</body>
+</html>
