@@ -241,6 +241,7 @@ main>section{display:none;padding:24px 0 48px;animation:in .25s ease}main>sectio
     <div class="tr"><button id="trM" aria-label="Transponera ner">−</button><b id="trV">0</b><button id="trP" aria-label="Transponera upp">+</button><span class="small mut">halvtoner</span></div>
     <label class="small" for="capoSel" style="margin-top:8px">Capo</label><select id="capoSel" style="width:100%"></select>
     <button id="easyBtn" style="width:100%;margin-top:10px">Gör lättare – välj capo åt mig</button>
+    <label class="small"><input type="checkbox" id="subChk"> Byt svåra ackord mot lättare varianter (F → Fmaj7, Bm → Bm7)</label>
     <h3 style="margin:16px 0 0;font-size:16px">Ackord i låten</h3><div class="chstrip" id="spChords"></div>
     <button id="spDel" hidden style="width:100%;margin-top:14px;color:var(--bad)">Ta bort låten</button>
    </div>
@@ -483,6 +484,7 @@ const CH={
  Em7:{f:[0,2,0,0,0,0],g:[0,2,0,0,0,0],l:1,d:'E-moll sju. Ett enda finger! Låter luftigt.'},
  Cmaj7:{f:[-1,3,2,0,0,0],g:[0,3,2,0,0,0],l:1,d:'C-dur maj7. Som C men pekfingret lyfts – drömsk klang.'},
  Dm7:{f:[-1,-1,0,2,1,1],g:[0,0,0,2,1,1],l:2,d:'D-moll sju. Pekfingret ligger över två strängar.'},
+ Bm7:{f:[-1,2,0,2,0,2],g:[0,1,0,2,0,3],l:2,d:'B-moll sju. Lättare än Bm – inget barré. Bra ersättare när en låt har Bm.'},
  F:{b:1,f:[1,3,3,2,1,1],g:[1,3,4,2,1,1],l:3,d:'F-dur. Barréackordet alla fruktar. Pekfingret trycker alla sex strängar. Kommer med tiden!'}
 };
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11},SPELL=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
@@ -499,6 +501,7 @@ function chord(n){if(CH[n])return CH[n];const k=simp(n);if(!k)return null;if(CH[
  return GC[k]={f:f0.map(x=>x<0?-1:x+r),g:r?g0.slice():g0.map((x,i)=>f0[i]>0?x-1:0),b:r,l:3,d:k+' – barréackord'+(r?' på band '+r:'')+'. Pekfingret ligger tvärs över strängarna. Tips: välj "Gör lättare" i låtspelaren så slipper du det.'}}
 const pcsOf=n=>{const c=chord(n);return c?[...new Set(c.f.map((fr,i)=>fr<0?-1:(MIDI[i]+fr)%12).filter(x=>x>=0))]:[]};
 const EASY=n=>!!CH[n]&&CH[n].l<=2;
+const SUB={F:'Fmaj7',Bm:'Bm7'};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LESS=[
  {t:'Stäm och lär känna strängarna',w:'Allt låter bättre på en stämd gitarr.',s:[['Stäm gitarren med stämmaren','stam'],['Spela varje öppen sträng 4 gånger till metronomen på 60','ova:rytm'],['Säg strängarnas namn högt medan du spelar dem',null]]},
@@ -689,20 +692,22 @@ $('#songs').addEventListener('click',e=>{if(e.target.closest('#addSong')){openEd
 $('#backSongs').onclick=()=>{Clock.stop();closeSong()};
 function closeSong(){$('#songList').hidden=false;$('#songPlay').hidden=true;$('#songEdit').hidden=true;renderSongs()}
 function openSong(id){song=allSongs().find(q=>q.id===id);if(!song)return;$('#songList').hidden=true;$('#songEdit').hidden=true;$('#songPlay').hidden=false;$('#spTitle').textContent=song.t;
- const st=(S.sset||{})[id]||{};song.tr=st.tr||0;song.capo=st.capo||0;$('#spDel').hidden=!song.own;$('#spDel').textContent='Ta bort låten';
+ const st=(S.sset||{})[id]||{};song.tr=st.tr||0;song.capo=st.capo||0;song.sub=!!st.sub;$('#spDel').hidden=!song.own;$('#spDel').textContent='Ta bort låten';
  $('#spPat').innerHTML=PATS[song.m].map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');$('#spBeat').innerHTML='<i></i>'.repeat(song.m);renderSheet();spTempo()}
-const shp=c=>simp(tr(c,song.tr-song.capo))||c;
+const shpC=(c,k,sub)=>{let n=simp(tr(c,song.tr-k))||c;if(sub&&SUB[n])n=SUB[n];return n};const shp=c=>shpC(c,song.capo,song.sub);
 function renderSheet(){let b=0;song.flat=song.l.flatMap(x=>x[0]);
  $('#sheet').innerHTML=(song.capo?`<p style="margin:0 0 14px"><span class="tag" style="background:var(--bl);color:#fff">Capo på band ${song.capo}</span></p>`:'')+song.l.map(([c,t])=>`<div class="ln">${c.length?`<div class="chs">${c.map(x=>`<span class="chip" data-b="${b++}">${esc(shp(x))}</span>`).join('')}</div>`:''}<div class="ly">${t?esc(t):'&nbsp;'}</div></div>`).join('');
  const u=[...new Set(song.flat.map(shp))];$('#spChords').innerHTML=u.map(c=>`<div><b>${esc(c)}</b>${diagram(c,false,true)}</div>`).join('');
  $('#trV').textContent=(song.tr>0?'+':'')+song.tr;$('#capoSel').value=song.capo;$('#spInfo').textContent=song.flat.length+' takter · '+song.m+'/4-takt · '+song.by;
- S.sset=S.sset||{};S.sset[song.id]={tr:song.tr,capo:song.capo};save();setNow(-1)}
+ S.sset=S.sset||{};S.sset[song.id]={tr:song.tr,capo:song.capo,sub:song.sub};$('#subChk').checked=song.sub;save();setNow(-1)}
 function setNow(b){const f=song.flat.map(shp);if(!f.length)return;const c=f[Math.max(0,b)],n=b<0?f[1]:f[b+1];$('#spNow').textContent=c;$('#spDia').innerHTML=diagram(c,true,true);$('#spNext').textContent=n||'Slut';$('#spNextDia').innerHTML=n?diagram(n,true,true):'';$$('.chip').forEach(x=>{const i=+x.dataset.b;x.classList.toggle('cur',i===b);x.classList.toggle('past',i<b)});const el=$(`.chip[data-b="${b}"]`);if(el&&b%2===0)el.closest('.ln').scrollIntoView({block:'center',behavior:'smooth'})}
 function spTempo(){$('#spTempoV').textContent=$('#spTempo').value+'% ('+Math.round(song.bpm*$('#spTempo').value/100)+')';if(Clock.owner==='song')Clock.bpm=song.bpm*$('#spTempo').value/100}
 $('#spTempo').oninput=spTempo;
 $('#trM').onclick=()=>{song.tr=Math.max(-6,song.tr-1);renderSheet()};$('#trP').onclick=()=>{song.tr=Math.min(6,song.tr+1);renderSheet()};
 $('#capoSel').innerHTML=[0,1,2,3,4,5,6,7].map(c=>`<option value="${c}">${c?'Band '+c:'Ingen capo'}</option>`).join('');$('#capoSel').onchange=e=>{song.capo=+e.target.value;renderSheet()};
-$('#easyBtn').onclick=()=>{let best=0,bs=-9;for(let c=0;c<8;c++){const u=[...new Set(song.flat.map(x=>simp(tr(x,song.tr-c))))];const sc=u.filter(EASY).length/u.length-c*.01;if(sc>bs+1e-9){bs=sc;best=c}}song.capo=best;renderSheet();const u=[...new Set(song.flat.map(shp))];toast(best?'Capo på band '+best+': '+u.join(' '):'Redan lättast: '+u.join(' '))};
+function easiest(flat){let best=0,bs=-9;for(let c=0;c<8;c++){const all=flat.map(x=>shpC(x,c,true)),u=[...new Set(all)];const sc=all.filter(EASY).length/all.length+u.filter(n=>CH[n]&&CH[n].l===1).length*.02/u.length-c*.012;if(sc>bs+1e-9){bs=sc;best=c}}return best}
+$('#easyBtn').onclick=()=>{song.sub=true;song.capo=easiest(song.flat);renderSheet();const u=[...new Set(song.flat.map(shp))],hard=u.filter(n=>!EASY(n));toast((song.capo?'Capo på band '+song.capo+': ':'Utan capo: ')+u.join(' ')+(hard.length?' (svårast: '+hard.join(', ')+')':''))};
+$('#subChk').onchange=e=>{song.sub=e.target.checked;renderSheet()};
 $('#spDel').onclick=e=>{const b=e.target;if(b.textContent!=='Tryck igen för att radera'){b.textContent='Tryck igen för att radera';return}S.my=(S.my||[]).filter(q=>q.id!==song.id);save();Clock.stop();closeSong();toast('Låten är borttagen')};
 stopHooks.song=()=>{$('#spPlay').textContent='Spela';$$('#spBeat i').forEach(x=>x.classList.remove('on'))};
 $('#spPlay').onclick=()=>{if(Clock.owner==='song'){Clock.stop();return}if(!song.flat.length)return;const m=song.m,spBar=m*2,count=spBar;$('#spPlay').textContent='Stoppa';
