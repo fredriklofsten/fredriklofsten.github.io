@@ -136,6 +136,7 @@ main>section{display:none;padding:24px 0 48px;animation:in .25s ease}main>sectio
   <label class="set"><input type="checkbox" id="optLeft"><span class="grow">Vänsterhänt – spegelvänd greppbilder och strängar</span></label>
   <label class="set"><input type="checkbox" id="optReal"><span class="grow">Inspelade gitarrljud <span class="small mut">(akustisk gitarr, tonejs-instruments, MIT-licens)</span></span></label>
   <label class="set"><span style="width:110px">Volym</span><input type="range" id="optVol" min="0" max="100" value="80" class="grow"></label>
+  <div class="set" id="apkRow"><span class="grow">Android-app <span class="small mut">– fungerar utan internet, med mikrofon</span></span><a class="lk" href="https://fredriklofsten.github.io/gitarrskolan/Gitarrskolan.apk">Ladda ner APK</a></div>
   <div class="set"><span class="grow small mut" id="installTxt">Lägg appen på hemskärmen: i webbläsarens meny, välj "Lägg till på startskärmen".</span></div>
   <div class="set"><span class="grow">Börja om från noll</span><button id="resetBtn">Återställ</button></div>
   <div id="resetAsk" hidden class="row" style="padding-top:10px"><span class="grow">Allt sparat försvinner. Säker?</span><button id="resetYes" style="border-color:var(--bad);color:var(--bad)">Ja, radera</button><button id="resetNo">Avbryt</button></div>
@@ -848,6 +849,7 @@ stopHooks.fing=()=>{$('#fPlay').textContent='Starta';drawTab(-1)};
 $('#fPlay').onclick=()=>{if(Clock.owner==='fing'){Clock.stop();return}$('#fPlay').textContent='Stoppa';const sq=FX[fx].seq;
  Clock.start('fing',+$('#fBpm').value,1,(i,t)=>{if(i<4){click(t,i===0,.35);return}const k=i-4;if(k>=sq.length){mission('fing');xp(10,'fingerövning');return false}const[st,fr]=sq[k];click(t,k%4===0,.15);pluck(fq(st,fr),t,.45,1.2);Clock.ui(t,()=>{drawTab(k);const tb=$('#tab');tb.scrollLeft=Math.max(0,40+k*34-tb.clientWidth/2)})})};
 /* ================= START ================= */
+if(location.hostname==='appassets.androidplatform.net'){$('#apkRow').hidden=true;$('#installTxt').closest('.set').hidden=true}
 renderSongs();drawPat();drawPair();morphDraw(0);stDraw(20,1,false,'');renderGrid();pick('Em');drawTab(-1);todaysMissions();route();renderTop();
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const t=$('#installTxt');t.innerHTML='';const b=document.createElement('button');b.className='pri';b.textContent='Installera appen';b.onclick=()=>{deferred.prompt()};t.append(b)});
